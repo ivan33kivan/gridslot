@@ -5,18 +5,40 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ItemController extends Controller
 {
-    // Каталог опублікованих заїздів. Пошук, фільтри й пагінацію додамо на етапі 10.
-    public function index()
+    // Каталог опублікованих заїздів з пошуком, фільтрами і пагінацією.
+    // Параметри приходять з адреси: /items?q=спринт&category=karting&date_from=2026-12-01&date_to=2026-12-31&page=2
+    public function index(Request $request)
     {
+        // Беремо лише правильні значення. Неправильні (наприклад, дату, яку вручну зіпсували в адресі)
+        // просто ігноруємо, щоб каталог не падав і не показував помилку.
+        $filters = Validator::make($request->query(), [
+            'q' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d'],
+        ])->valid();
+
+        // when() додає умову, лише якщо поле заповнене. Тому всі фільтри працюють разом у будь-якому поєднанні.
         $items = Item::published()
             ->with('category')
             ->withActiveCount()
+            // Пошук за частиною назви
+            ->when($filters['q'] ?? null, fn ($query, $q) => $query->where('title', 'like', "%{$q}%"))
+            // Категорія задається slug-ом, тому шукаємо через зв'язок category
+            ->when($filters['category'] ?? null, fn ($query, $slug) => $query->whereRelation('category', 'slug', $slug))
+            // Діапазон дат старту, обидві межі включно
+            ->when($filters['date_from'] ?? null, fn ($query, $date) => $query->whereDate('starts_at', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn ($query, $date) => $query->whereDate('starts_at', '<=', $date))
             ->orderByRaw('starts_at < ?', [now()]) // спочатку майбутні, потім минулі
             ->orderBy('starts_at')
-            ->get();
+            // 9 заїздів на сторінку. withQueryString() дописує фільтри в посилання сторінок,
+            // щоб на другій сторінці пошук і фільтри не губилися.
+            ->paginate(9)
+            ->withQueryString();
 
         $categories = Category::orderBy('id')->get();
 

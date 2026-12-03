@@ -53,17 +53,22 @@
         </div>
     </form>
 
-    @if (count($items) > 0)
-        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    @if ($items->isNotEmpty())
+        {{-- total() рахує всі знайдені заїзди, а не лише ті, що на цій сторінці --}}
+        <p class="mt-6 text-sm text-zinc-400">Знайдено заїздів: {{ $items->total() }}</p>
+
+        <div class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($items as $item)
                 <x-item-card :item="$item" />
             @endforeach
         </div>
 
-        {{-- Тут на етапі 10 з'явиться пагінація --}}
+        {{-- Посилання на сторінки у стилі сайту (шаблон partials/pagination) --}}
+        {{ $items->links('partials.pagination') }}
     @else
         <div class="mt-8 rounded-xl border border-dashed border-zinc-700 p-10 text-center text-zinc-400">
             За вашим запитом нічого не знайдено. Спробуйте змінити умови пошуку.
+            <a href="{{ url('/items') }}" class="mt-3 block font-semibold text-red-400 hover:text-red-300">Скинути фільтри</a>
         </div>
     @endif
 @endsection

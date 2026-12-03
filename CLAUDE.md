@@ -62,7 +62,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 ## Стан
 
-Готові етапи 1–9, на кожен є коміт. Наступний етап: 10.
+Готові етапи 1–10, на кожен є коміт. Наступний етап: 11.
 
 Відомо: стандартний `tests/Feature/ExampleTest.php` падає (немає RefreshDatabase, а головна читає з бази). Переробити на етапі 12.
 
@@ -91,6 +91,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 8. `ApplicationController@store` (POST `/items/{item}/apply`, ім'я `applications.store`): усі перевірки і запис у `DB::transaction` після `lockForUpdate` на рядку заїзду; кожна гілка повертає пару [тип flash, текст]. Повторне подання активує стару заявку. `cancel` (PATCH `/applications/{application}/cancel`, ім'я `applications.cancel`): лише власна заявка (`$application->user()->is($user)`, інакше 403), лише активна і лише до старту заїзду. Обидва маршрути в групі `auth` разом із `/logout`.
 - Етап 8. На детальній сторінці кнопку «Подати заявку» бачить і гість: middleware auth відправляє його на вхід, а після входу `intended` повертає на сторінку заїзду. Якщо є активна заявка, замість подання показується «Скасувати заявку» (з `data-confirm`). `created_at` заявки при повторній активації не змінюється.
 - Етап 9. `CabinetController@index` (GET `/cabinet`, ім'я `cabinet`, група `auth`) бере заявки через `$user->applications()->with('item.category')->latest()`, тому чужих там бути не може. Кнопка «Скасувати» лише для активної заявки на заїзд, що ще не почався; сама дія йде через `applications.cancel` з перевіркою власника (403). «Дата подання» = `created_at`.
+- Етап 10. `ItemController@index`: параметри з адреси проходять через `Validator::make(...)->valid()` (неправильні, наприклад зіпсована дата, ігноруються), фільтри додаються через `when()`: `q` (LIKE по title), `category` (`whereRelation('category', 'slug', ...)`), `date_from` / `date_to` (`whereDate`, включно). `paginate(9)->withQueryString()`, посилання сторінок малює власний шаблон `partials/pagination` (`$items->links('partials.pagination')`). У MySQL пошук не залежить від регістру; у sqlite (тести етапу 12) LIKE ігнорує регістр лише для латиниці, тож у тестах шукати тим самим регістром, що в назві.
 - Після входу Laravel видає новий CSRF-токен (`session()->regenerate()`), тому в curl-перевірках токен треба брати знову після входу чи реєстрації.
 
 ## Що залишилося (строго по порядку)
