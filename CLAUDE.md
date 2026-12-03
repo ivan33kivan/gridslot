@@ -57,13 +57,14 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - MySQL у DBngin: база `gridslot`, користувач root без пароля.
 - `php artisan serve` і `npm run dev` уже запущені в терміналах користувача. Не запускати їх.
 - Демо-дані відтворюються командою `php artisan migrate:fresh --seed`.
+- `php artisan serve` у Windows не передає серверу PHP змінні TEMP і TMP, тому завантаження файлів падало (UPLOAD_ERR 6). `AppServiceProvider::boot` додає їх у `ServeCommand::$passthroughVariables`. Після змін у провайдерах serve треба перезапустити (просити користувача).
 - Тести працюють на sqlite у пам'яті (налаштовано в `phpunit.xml`).
 
 ## Стан
 
-Готові етапи 1–5, на кожен є коміт. Наступний етап: 6.
+Готові етапи 1–6, на кожен є коміт. Наступний етап: 7.
 
-Відомо: стандартний `tests/Feature/ExampleTest.php` падає (немає RefreshDatabase, а головна читає з бази). Переробити на етапі 12. До етапу 6 помилки форми заїзду виводяться стандартними англійськими текстами Laravel.
+Відомо: стандартний `tests/Feature/ExampleTest.php` падає (немає RefreshDatabase, а головна читає з бази). Переробити на етапі 12.
 
 ## Що вже зроблено (етапи 1–4)
 
@@ -83,6 +84,8 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 5. Новий заїзд завжди створюється як draft. Статус змінюють окремі кнопки «Опублікувати» (з draft або archived) і «В архів» (з published), маршрути `PATCH admin/items/{item}/publish` і `/archive`. У формі редагування статусу немає.
 - Етап 5. Кнопка «Видалити» є в кожного заїзду, а заборону для заїзду із заявками перевіряє `Admin\ItemController@destroy` і повертає flash `error`. Разом із заїздом видаляється його фото з диска public. Підтвердження робить `resources/js/app.js` для будь-якої форми з атрибутом `data-confirm`.
 - Етап 5. Адмін-маршрути мають імена `admin.*` і в шаблонах адмінки використовується `route()`. Спільні компоненти: `x-admin.nav`, `x-admin.item-actions`, `x-status-badge` (підписи статусів заїздів і заявок).
+- Етап 6. `UpdateItemRequest` наслідує `StoreItemRequest` і змінює два правила: незмінену дату старту (рядок у форматі `Y-m-d\TH:i` збігається з поточним) можна зберегти без `after:now`; для місткості є closure-правило «не менше активних заявок». Українські тексти помилок стоять у `messages()` самого Form Request, файлів `lang/` немає. Нові форми (реєстрація, вхід) теж мають мати власні `messages()`.
+- Етап 6. Фото: `mimetypes:image/jpeg,image/png,image/webp` (тип за вмістом файлу) і `max:2048`; зберігається через `store('items', 'public')`, при заміні і видаленні заїзду старий файл видаляється. У шаблонах адреса фото береться з атрибута `Item::image_url` (`Storage::disk('public')->url()`). Окремої кнопки «прибрати фото» немає. Попередній перегляд вибраного файлу робить `resources/js/app.js`.
 
 ## Що залишилося (строго по порядку)
 

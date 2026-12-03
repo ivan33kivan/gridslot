@@ -19,3 +19,19 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
         }
     });
 });
+
+// Попередній перегляд фото у формі заїзду: показуємо вибраний файл ще до збереження.
+// Файл усе одно перевіряє сервер, а перегляд лише допомагає адміністратору.
+const imageInput = document.getElementById('image');
+const imagePreview = document.getElementById('image-preview');
+
+if (imageInput && imagePreview) {
+    imageInput.addEventListener('change', () => {
+        const file = imageInput.files[0];
+
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            imagePreview.classList.remove('hidden');
+        }
+    });
+}

@@ -14,7 +14,7 @@
     <p class="mt-2 text-zinc-400">Статус тут не змінюється, для цього є кнопки «Опублікувати» і «В архів».</p>
 
     {{-- HTML-форма вміє лише GET і POST, тому PUT передаємо прихованим полем через @method --}}
-    <form method="POST" action="{{ route('admin.items.update', $item) }}" novalidate
+    <form method="POST" action="{{ route('admin.items.update', $item) }}" enctype="multipart/form-data" novalidate
           class="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
         @csrf
         @method('PUT')

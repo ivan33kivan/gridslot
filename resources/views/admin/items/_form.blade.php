@@ -55,4 +55,24 @@
         <textarea id="description" name="description" rows="7" class="{{ $field('description') }}">{{ old('description', $item->description) }}</textarea>
         @error('description') <p class="{{ $error }}">{{ $message }}</p> @enderror
     </div>
+
+    <div class="md:col-span-2">
+        <label for="image" class="block text-sm text-zinc-300">Фото</label>
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+               class="mt-1 block w-full text-sm text-zinc-400 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-800 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-zinc-200 hover:file:bg-zinc-700">
+        <p class="mt-1 text-xs text-zinc-500">
+            JPEG, PNG або WebP, до 2 МБ.
+            @if ($item->image_path) Нове фото замінить поточне. @endif
+        </p>
+        @error('image') <p class="{{ $error }}">{{ $message }}</p> @enderror
+
+        {{-- Браузер не дозволяє підставити файл назад у поле, тому після помилки його треба вибрати знову --}}
+        @if ($errors->any() && ! $errors->has('image'))
+            <p class="mt-1 text-xs text-amber-300">Якщо ви вибирали фото, виберіть його ще раз.</p>
+        @endif
+
+        {{-- Поточне фото. Коли вибирають новий файл, скрипт з app.js показує його тут ще до збереження. --}}
+        <img id="image-preview" src="{{ $item->image_url }}" alt="Фото заїзду"
+             @class(['mt-3 h-40 rounded-lg border border-zinc-800 object-cover', 'hidden' => ! $item->image_url])>
+    </div>
 </div>

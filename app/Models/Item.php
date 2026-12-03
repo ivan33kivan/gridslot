@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Item extends Model
 {
@@ -80,5 +81,12 @@ class Item extends Model
     protected function freePlaces(): Attribute
     {
         return Attribute::get(fn () => max(0, $this->capacity - $this->active_count));
+    }
+
+    // Адреса фото для тегу <img> (/storage/items/...) або null, якщо фото немає.
+    // Файл лежить на диску public, у браузер він потрапляє через посилання public/storage.
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->image_path ? Storage::disk('public')->url($this->image_path) : null);
     }
 }

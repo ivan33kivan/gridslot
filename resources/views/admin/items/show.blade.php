@@ -21,8 +21,8 @@
 
     <div class="mt-6 grid gap-8 lg:grid-cols-3">
         <div class="lg:col-span-2">
-            @if ($item->image_path)
-                <img src="{{ asset('storage/' . $item->image_path) }}" alt="{{ $item->title }}"
+            @if ($item->image_url)
+                <img src="{{ $item->image_url }}" alt="{{ $item->title }}"
                      class="h-64 w-full rounded-xl object-cover">
             @else
                 <div class="flex h-64 items-center justify-center rounded-xl bg-linear-to-br from-red-700 to-zinc-900 text-2xl font-bold text-white/80">

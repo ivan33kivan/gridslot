@@ -1,8 +1,8 @@
 @props(['item'])
 
 <article class="flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-    @if ($item->image_path)
-        <img src="{{ asset('storage/' . $item->image_path) }}" alt="{{ $item->title }}"
+    @if ($item->image_url)
+        <img src="{{ $item->image_url }}" alt="{{ $item->title }}"
              class="h-44 w-full object-cover">
     @else
         {{-- Заглушка, якщо в заїзду немає фото --}}

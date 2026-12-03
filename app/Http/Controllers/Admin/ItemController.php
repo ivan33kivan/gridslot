@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreItemRequest;
+use App\Http\Requests\UpdateItemRequest;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 // Керування заїздами в адмінпанелі: усі CRUD-дії, публікація й архівування
@@ -31,9 +32,16 @@ class ItemController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    // StoreItemRequest перевіряє форму ще до виклику методу: сюди доходять тільки правильні дані
+    public function store(StoreItemRequest $request)
     {
-        $data = $this->validateItem($request);
+        // Файл не пишемо в базу напряму, у базі зберігається лише шлях до нього
+        $data = $request->safe()->except('image');
+
+        // Фото кладемо на диск public у папку items. store() дає файлу унікальне ім'я і повертає шлях.
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('items', 'public');
+        }
 
         // Автор заїзду. Входу ще немає (з'явиться на етапі 7), тому поки беремо адміністратора з бази.
         $data['created_by'] = $request->user()?->id ?? User::where('role', 'admin')->value('id');
@@ -65,9 +73,22 @@ class ItemController extends Controller
         ]);
     }
 
-    public function update(Request $request, Item $item)
+    public function update(UpdateItemRequest $request, Item $item)
     {
-        $item->update($this->validateItem($request));
+        $data = $request->safe()->except('image');
+
+        // Нове фото замінює старе. Старий файл видаляємо, щоб на диску не лишалося непотрібних фото.
+        if ($request->hasFile('image')) {
+            $newPath = $request->file('image')->store('items', 'public');
+
+            if ($item->image_path) {
+                Storage::disk('public')->delete($item->image_path);
+            }
+
+            $data['image_path'] = $newPath;
+        }
+
+        $item->update($data);
 
         return redirect()->route('admin.items.show', $item)
             ->with('success', "Зміни в заїзді «{$item->title}» збережено.");
@@ -104,19 +125,5 @@ class ItemController extends Controller
         $item->update(['status' => 'archived']);
 
         return back()->with('success', "Заїзд «{$item->title}» перенесено в архів. Нові заявки на нього не приймаються.");
-    }
-
-    // Найпростіша перевірка форми, щоб у базу не потрапили порожні поля.
-    // На етапі 6 її замінять StoreItemRequest і UpdateItemRequest з повними правилами.
-    private function validateItem(Request $request): array
-    {
-        return $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'description' => ['required', 'string'],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after:starts_at'],
-            'capacity' => ['required', 'integer', 'min:1'],
-        ]);
     }
 }
