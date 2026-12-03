@@ -2,28 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\TestData;
+use App\Models\Category;
+use App\Models\Item;
 
 class ItemController extends Controller
 {
-    // Каталог: список заїздів і категорії для фільтра
+    // Каталог опублікованих заїздів. Пошук, фільтри й пагінацію додамо на етапі 10.
     public function index()
     {
-        return view('items.index', [
-            'items' => TestData::items(),
-            'categories' => TestData::categories(),
-        ]);
+        $items = Item::published()
+            ->with('category')
+            ->withActiveCount()
+            ->orderByRaw('starts_at < ?', [now()]) // спочатку майбутні, потім минулі
+            ->orderBy('starts_at')
+            ->get();
+
+        $categories = Category::orderBy('id')->get();
+
+        return view('items.index', compact('items', 'categories'));
     }
 
-    // Детальна сторінка одного заїзду
-    public function show(int $item)
+    // Детальна сторінка. Laravel сам знаходить заїзд за id з адреси або повертає 404.
+    public function show(Item $item)
     {
-        // Поки шукаємо в тестовому масиві, на етапі 4 тут буде модель Item
-        $found = collect(TestData::items())->firstWhere('id', $item);
+        // Чернетку бачить лише адміністратор, для інших її ніби не існує
+        abort_if($item->status === 'draft' && ! auth()->user()?->isAdmin(), 404);
 
-        // Заїзду з таким id немає, тож відповідаємо HTTP 404
-        abort_if(! $found, 404);
+        $item->load('category');
 
-        return view('items.show', ['item' => $found]);
+        return view('items.show', compact('item'));
     }
 }

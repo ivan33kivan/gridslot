@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\TestData;
+use App\Models\Item;
 
 class HomeController extends Controller
 {
-    // Головна сторінка: три найближчі заїзди
+    // Головна: актуальні заїзди (опубліковані, старт ще попереду), найближчі першими
     public function index()
     {
-        $items = array_slice(TestData::items(), 0, 3);
+        $items = Item::published()
+            ->upcoming()
+            ->with('category')
+            ->withActiveCount()
+            ->orderBy('starts_at')
+            ->take(6)
+            ->get();
 
         return view('home', compact('items'));
     }

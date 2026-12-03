@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Item extends Model
+{
+    protected $fillable = [
+        'category_id', 'created_by', 'title', 'description',
+        'starts_at', 'ends_at', 'capacity', 'image_path', 'status',
+    ];
+
+    // Дати з бази одразу перетворюються на об'єкти Carbon (format, isPast тощо)
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'capacity' => 'integer',
+        ];
+    }
+
+    // ---------- Зв'язки ----------
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    // Автор заїзду. Колонка називається created_by, тому вказуємо її явно.
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    // Тільки активні заявки: скасовані місця не займають
+    public function activeApplications(): HasMany
+    {
+        return $this->applications()->where('status', 'active');
+    }
+
+    // ---------- Готові умови для запитів ----------
+
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', 'published');
+    }
+
+    public function scopeUpcoming(Builder $query): void
+    {
+        $query->where('starts_at', '>', now());
+    }
+
+    // Рахує активні заявки одним запитом для всього списку (поле active_count)
+    public function scopeWithActiveCount(Builder $query): void
+    {
+        $query->withCount(['applications as active_count' => fn (Builder $q) => $q->where('status', 'active')]);
+    }
+
+    // ---------- Обчислювані поля ----------
+
+    // Кількість активних заявок. Якщо її вже порахував withActiveCount, беремо готову, інакше окремий запит.
+    protected function activeCount(): Attribute
+    {
+                // shouldCache: рахуємо один раз на запит, навіть якщо шаблон звертається до поля кілька разів
+        return Attribute::get(fn ($value) => (int) ($value ?? $this->activeApplications()->count()))->shouldCache();
+    }
+
+    // Вільні місця = місткість мінус активні заявки
+    protected function freePlaces(): Attribute
+    {
+        return Attribute::get(fn () => max(0, $this->capacity - $this->active_count));
+    }
+}
