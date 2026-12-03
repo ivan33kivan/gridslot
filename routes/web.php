@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
@@ -23,7 +24,13 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store']);
 });
 
-Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+// Дії тільки для тих, хто увійшов. Гостя middleware auth перенаправить на вхід.
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::post('/items/{item}/apply', [ApplicationController::class, 'store'])->whereNumber('item')->name('applications.store');
+    Route::patch('/applications/{application}/cancel', [ApplicationController::class, 'cancel'])->name('applications.cancel');
+});
 
 // Адмінпанель: адреси /admin/..., імена маршрутів admin.*
 // auth: гостя перенаправить на вхід; admin: користувач без ролі admin отримає 403.

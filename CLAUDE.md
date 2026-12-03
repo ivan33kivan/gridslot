@@ -62,7 +62,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 ## Стан
 
-Готові етапи 1–7, на кожен є коміт. Наступний етап: 8.
+Готові етапи 1–8, на кожен є коміт. Наступний етап: 9.
 
 Відомо: стандартний `tests/Feature/ExampleTest.php` падає (немає RefreshDatabase, а головна читає з бази). Переробити на етапі 12.
 
@@ -74,7 +74,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - `HomeController`: 6 найближчих опублікованих заїздів. `ItemController`: `index` показує опубліковані з `withActiveCount`, `show` отримує `Item` через прив'язку моделі, чернетка дає 404 для всіх, крім адміна.
 - Міграції: `users.role` enum(user, admin) default user; `categories` (name, slug unique); `items` (category_id і created_by з restrictOnDelete, title, description, starts_at, ends_at, capacity, image_path nullable, status enum(draft, published, archived) default draft); `applications` (user_id cascade, item_id restrictOnDelete, status enum(active, cancelled), unique(user_id, item_id)).
 - Моделі. `Item`: зв'язки category, author, applications, activeApplications; scopes published, upcoming, withActiveCount; атрибути `active_count` (shouldCache) і `free_places`. `User`: role НЕ входить у Fillable, `$attributes` ставить role=user, є `items()`, `applications()`, `isAdmin()`. Також `Category` і `Application`.
-- Сідери: admin@gridslot.test, oleksandr@gridslot.test, maria@gridslot.test (у всіх пароль `password`) і ще 6 випадкових гонщиків; 4 категорії; 16 заїздів (13 published, з них 1 минулий; 1 archived; 2 draft); 21 активна і 3 скасовані заявки. «Дрифт-тренування для новачків» заповнений повністю (4 з 4). Фото з `database/seeders/images` копіюються на диск public у папку `items`, `storage:link` зроблено.
+- Сідери: admin@gridslot.test, oleksandr@gridslot.test, maria@gridslot.test (у всіх пароль `password`) і ще 14 випадкових гонщиків (усього 17 користувачів); 4 категорії; 16 заїздів (13 published, з них 1 минулий; 1 archived; 2 draft); 34 активні і 3 скасовані заявки. «Дрифт-тренування для новачків» заповнений повністю (4 з 4). «Ралі-спринт «Кар'єр»»: 20 місць і 15 активних заявок (контрольний приклад етапу 8). У Марії: активна заявка на повний дрифт, скасована на «Вечірній спринт», на «Кар'єр» заявки немає. Id заїздів після `migrate:fresh --seed` сталі: 4 повний дрифт, 7 «Кар'єр», 13 минулий, 14 архівний, 15–16 чернетки. Фото з `database/seeders/images` копіюються на диск public у папку `items`, `storage:link` зроблено.
 
 ## Прийняті рішення
 
@@ -88,6 +88,9 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 6. Фото: `mimetypes:image/jpeg,image/png,image/webp` (тип за вмістом файлу) і `max:2048`; зберігається через `store('items', 'public')`, при заміні і видаленні заїзду старий файл видаляється. У шаблонах адреса фото береться з атрибута `Item::image_url` (`Storage::disk('public')->url()`). Окремої кнопки «прибрати фото» немає. Попередній перегляд вибраного файлу робить `resources/js/app.js`.
 - Етап 7. `Auth\RegisterController` і `Auth\LoginController` з `RegisterRequest` / `LoginRequest` (власні `messages()`). Реєстрація передає в `User::create` лише name, email і `Hash::make(password)`, тому `role` з запиту ігнорується. Після входу `redirect()->intended()`: адмін за замовчуванням іде на `/admin`, решта на головну; після реєстрації на головну (на етапі 9 можна вести в кабінет). Є «Запам'ятати мене».
 - Етап 7. Middleware `EnsureUserIsAdmin` (alias `admin`) робить `abort(403, 'текст')`, а `errors/403.blade.php` показує цей текст. Для чужих заявок на етапі 9 так само `abort(403, '...')`. `/login` і `/register` у групі `guest`, `/logout` під `auth`, адмінка під `auth` + `admin`. `created_by` = `$request->user()->id`.
+- Етап 8. `ApplicationController@store` (POST `/items/{item}/apply`, ім'я `applications.store`): усі перевірки і запис у `DB::transaction` після `lockForUpdate` на рядку заїзду; кожна гілка повертає пару [тип flash, текст]. Повторне подання активує стару заявку. `cancel` (PATCH `/applications/{application}/cancel`, ім'я `applications.cancel`): лише власна заявка (`$application->user()->is($user)`, інакше 403), лише активна і лише до старту заїзду. Обидва маршрути в групі `auth` разом із `/logout`.
+- Етап 8. На детальній сторінці кнопку «Подати заявку» бачить і гість: middleware auth відправляє його на вхід, а після входу `intended` повертає на сторінку заїзду. Якщо є активна заявка, замість подання показується «Скасувати заявку» (з `data-confirm`). `created_at` заявки при повторній активації не змінюється.
+- Після входу Laravel видає новий CSRF-токен (`session()->regenerate()`), тому в curl-перевірках токен треба брати знову після входу чи реєстрації.
 
 ## Що залишилося (строго по порядку)
 

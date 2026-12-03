@@ -55,7 +55,25 @@
             <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
                 <h2 class="text-lg font-semibold">Участь у заїзді</h2>
 
-                @if ($item->status === 'archived')
+                {{-- Кнопки тут лише для зручності: усі ці умови ще раз перевіряє ApplicationController на сервері --}}
+                @if ($application?->status === 'active')
+                    {{-- Користувач уже записаний: замість подання показуємо скасування --}}
+                    <p class="mt-3 text-sm font-semibold text-green-400">Ви записані на цей заїзд.</p>
+
+                    @if ($item->starts_at->isPast())
+                        <p class="mt-2 text-sm text-zinc-400">Заїзд уже розпочався, скасувати заявку не можна.</p>
+                    @else
+                        <form method="POST" action="{{ route('applications.cancel', $application) }}" class="mt-4"
+                              data-confirm="Скасувати заявку на заїзд «{{ $item->title }}»?">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit"
+                                    class="w-full rounded-md border border-red-800 px-4 py-2 text-sm font-semibold text-red-400 hover:bg-red-950">
+                                Скасувати заявку
+                            </button>
+                        </form>
+                    @endif
+                @elseif ($item->status === 'archived')
                     <p class="mt-3 text-sm text-zinc-400">Заїзд в архіві, заявки на нього не приймаються.</p>
                 @elseif ($item->status === 'draft')
                     {{-- Чернетку відкриває тільки адміністратор --}}
@@ -66,20 +84,20 @@
                     <p class="mt-3 text-sm text-red-400">Усі місця зайняті, подати заявку неможливо.</p>
                 @else
                     @guest
-                        <p class="mt-3 text-sm text-zinc-400">Щоб подати заявку, увійдіть або зареєструйтеся.</p>
-                        <a href="{{ url('/login') }}"
-                           class="mt-4 block rounded-md bg-red-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-red-500">
-                            Увійти
-                        </a>
-                    @else
-                        <form method="POST" action="{{ url('/items/' . $item->id . '/apply') }}" class="mt-4">
-                            @csrf
-                            <button type="submit"
-                                    class="w-full rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">
-                                Подати заявку
-                            </button>
-                        </form>
+                        <p class="mt-3 text-sm text-zinc-400">Щоб подати заявку, увійдіть або зареєструйтеся. Після входу ви повернетеся на цю сторінку.</p>
                     @endguest
+                    @if ($application?->status === 'cancelled')
+                        <p class="mt-3 text-sm text-zinc-400">Ви скасовували заявку на цей заїзд. Її можна подати знову.</p>
+                    @endif
+
+                    {{-- Гість теж бачить кнопку: сервер (middleware auth) відправить його на вхід, а потім назад сюди --}}
+                    <form method="POST" action="{{ route('applications.store', $item) }}" class="mt-4">
+                        @csrf
+                        <button type="submit"
+                                class="w-full rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">
+                            Подати заявку
+                        </button>
+                    </form>
                 @endif
             </div>
         </aside>

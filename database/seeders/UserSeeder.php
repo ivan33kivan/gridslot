@@ -20,7 +20,8 @@ class UserSeeder extends Seeder
         User::factory()->create(['name' => 'Олександр Коваль', 'email' => 'oleksandr@gridslot.test']);
         User::factory()->create(['name' => 'Марія Шевчук', 'email' => 'maria@gridslot.test']);
 
-        // Ще шість гонщиків з випадковими українськими іменами (Faker, локаль uk_UA)
-        User::factory(6)->create();
+        // Ще чотирнадцять гонщиків з випадковими українськими іменами (Faker, локаль uk_UA).
+        // Стільки потрібно для контрольного прикладу: 15 активних заявок на заїзд із 20 місцями.
+        User::factory(14)->create();
     }
 }
