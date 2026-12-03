@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -46,4 +47,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Сім CRUD-маршрутів: index, create, store, show, edit, update, destroy
     Route::resource('items', AdminItemController::class);
+
+    Route::get('stats', [StatsController::class, 'index'])->name('stats');
 });

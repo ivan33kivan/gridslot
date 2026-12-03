@@ -10,4 +10,5 @@
     <a href="{{ route('admin.items.index') }}"
        class="{{ $tab(request()->routeIs('admin.items.*') && ! request()->routeIs('admin.items.create')) }}">Заїзди</a>
     <a href="{{ route('admin.items.create') }}" class="{{ $tab(request()->routeIs('admin.items.create')) }}">Новий заїзд</a>
+    <a href="{{ route('admin.stats') }}" class="{{ $tab(request()->routeIs('admin.stats')) }}">Статистика</a>
 </nav>

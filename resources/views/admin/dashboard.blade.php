@@ -27,7 +27,7 @@
         @endforeach
     </div>
 
-    <div class="mt-8 grid gap-4 md:grid-cols-2">
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
         <a href="{{ route('admin.items.index') }}"
            class="block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-red-600">
             <h2 class="text-lg font-semibold">Усі заїзди →</h2>
@@ -37,6 +37,11 @@
            class="block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-red-600">
             <h2 class="text-lg font-semibold">Новий заїзд →</h2>
             <p class="mt-1 text-sm text-zinc-400">Створений заїзд спершу буде чернеткою. Гонщики побачать його після публікації.</p>
+        </a>
+        <a href="{{ route('admin.stats') }}"
+           class="block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-red-600">
+            <h2 class="text-lg font-semibold">Статистика →</h2>
+            <p class="mt-1 text-sm text-zinc-400">Загальні цифри і п'ять заїздів, на які подано найбільше заявок.</p>
         </a>
     </div>
 @endsection
