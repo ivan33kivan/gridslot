@@ -55,7 +55,12 @@
             <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
                 <h2 class="text-lg font-semibold">Участь у заїзді</h2>
 
-                @if ($item->starts_at->isPast())
+                @if ($item->status === 'archived')
+                    <p class="mt-3 text-sm text-zinc-400">Заїзд в архіві, заявки на нього не приймаються.</p>
+                @elseif ($item->status === 'draft')
+                    {{-- Чернетку відкриває тільки адміністратор --}}
+                    <p class="mt-3 text-sm text-zinc-400">Це чернетка. Заявки відкриються після публікації.</p>
+                @elseif ($item->starts_at->isPast())
                     <p class="mt-3 text-sm text-zinc-400">Заїзд уже розпочався, заявки не приймаються.</p>
                 @elseif ($item->free_places < 1)
                     <p class="mt-3 text-sm text-red-400">Усі місця зайняті, подати заявку неможливо.</p>

@@ -9,3 +9,13 @@ if (toggle && menu) {
         toggle.setAttribute('aria-expanded', menu.classList.contains('hidden') ? 'false' : 'true');
     });
 }
+
+// Підтвердження перед небезпечною дією (видалення, архівування).
+// Форма з атрибутом data-confirm надсилається, лише якщо користувач натиснув «OK».
+document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirm)) {
+            event.preventDefault();
+        }
+    });
+});
