@@ -1,58 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GridSlot
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Веб-застосунок для реєстрації на любительські автоперегони. Адміністратор публікує заїзди (картинг, дрифт, ралі-спринт, командний ендуранс), а гонщики подають заявки на вільні місця. Система не дає записати більше людей, ніж є місць у заїзді.
 
-## About Laravel
+Курсова робота з WEB-програмування: «Розроблення WEB-застосунку "GridSlot" для реєстрації на любительські автоперегони».
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Можливості
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Гість переглядає головну сторінку, каталог із пошуком, фільтрами й пагінацією, сторінку заїзду, може зареєструватися або увійти.
+- Гонщик подає і скасовує заявки, бачить свої заявки в особистому кабінеті.
+- Адміністратор створює, редагує, публікує, архівує і видаляє заїзди, завантажує фото, переглядає заявки на кожен заїзд і статистику.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Технології
 
-## Learning Laravel
+PHP 8.3+, Laravel 13, Blade, Tailwind CSS 4 (збирається через Vite), JavaScript, MySQL або MariaDB, Eloquent ORM. Автотести: Feature-тести Laravel на PHPUnit.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Що потрібно встановити
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 або новіший з розширеннями `pdo_mysql` і `fileinfo` (для тестів із фото ще `gd`).
+- Composer.
+- Node.js і npm (проєкт перевірено на Node 26).
+- MySQL 8 або MariaDB. Підійде DBngin, XAMPP, Laragon чи будь-який інший локальний сервер.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Встановлення і запуск
 
-## Agentic Development
+Відкрийте термінал у папці проєкту і виконайте кроки по черзі.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Встановіть залежності:
 
-```bash
-composer require laravel/boost --dev
+   ```
+   composer install
+   npm install
+   ```
 
-php artisan boost:install
+2. Створіть файл налаштувань і ключ застосунку:
+
+   ```
+   copy .env.example .env
+   php artisan key:generate
+   ```
+
+   У Linux і macOS замість `copy` використовуйте `cp`.
+
+3. Створіть у MySQL порожню базу `gridslot`:
+
+   ```sql
+   CREATE DATABASE gridslot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+   У `.env` за замовчуванням стоїть користувач `root` без пароля. Якщо у вас інший, змініть `DB_USERNAME` і `DB_PASSWORD`.
+
+4. Створіть таблиці, заповніть їх демо-даними і відкрийте доступ до завантажених фото:
+
+   ```
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+5. Зберіть стилі й скрипти і запустіть сервер:
+
+   ```
+   npm run build
+   php artisan serve
+   ```
+
+   Сайт відкриється за адресою http://127.0.0.1:8000.
+
+Під час розробки замість `npm run build` можна в окремому терміналі тримати `npm run dev`: тоді зміни в шаблонах і стилях видно одразу.
+
+Щоб повернути демо-дані до початкового стану, виконайте `php artisan migrate:fresh --seed`. Усі зміни в базі, зроблені через сайт, при цьому зітруться.
+
+## Облікові записи для входу
+
+| Роль | Email | Пароль |
+| --- | --- | --- |
+| Адміністратор | admin@gridslot.test | password |
+| Гонщик | oleksandr@gridslot.test | password |
+| Гонщик | maria@gridslot.test | password |
+
+Ще 14 гонщиків мають випадкові імена й адреси, пароль у них теж `password`.
+
+## Демо-дані
+
+- 4 категорії і 16 заїздів: 13 опублікованих (один із них уже відбувся), 1 в архіві, 2 чернетки.
+- 17 користувачів: адміністратор і 16 гонщиків.
+- 34 активні і 3 скасовані заявки.
+- «Дрифт-тренування для новачків» заповнений повністю: 4 заявки на 4 місця.
+- «Ралі-спринт «Кар'єр»» має 20 місць і 15 активних заявок, тобто 5 вільних. Після ще однієї заявки лишається 4 (контрольний приклад із завдання).
+- У Марії активна заявка на повний дрифт, скасована на «Вечірній спринт на картодромі» (повторне подання її активує) і жодної на «Кар'єр».
+
+## Тести
+
+```
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+37 Feature-тестів лежать у `tests/Feature`. Вони працюють на окремій базі sqlite у пам'яті (налаштовано в `phpunit.xml`), тому робочу базу MySQL не чіпають. Перевіряються:
 
-## Contributing
+- відкриття сторінок, 404 для неіснуючого заїзду і чернетки;
+- каталог: лише опубліковані заїзди, пошук, категорія з датами, пагінація по 9;
+- реєстрація (роль завжди `user`, пароль хешується), вхід, вихід;
+- доступ: гостя перенаправляє на вхід, гонщик отримує 403 в адмінці;
+- заявки: подання, дублікат не створюється, скасування і повторна активація, ліміт місць, контрольний приклад 20/15;
+- адмінка: створення, редагування, публікація, архів, видалення і заборона видаляти заїзд із заявками;
+- валідація форм і завантаження фото (через `Storage::fake`);
+- кабінет показує лише власні заявки, статистика збігається з даними в базі.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Де що лежить
 
-## Code of Conduct
+- `routes/web.php`: усі маршрути.
+- `app/Http/Controllers`: публічні сторінки (`HomeController`, `ItemController`), заявки (`ApplicationController`), кабінет (`CabinetController`), вхід і реєстрація (`Auth/`), адмінка (`Admin/`).
+- `app/Http/Requests`: перевірка форм з українськими повідомленнями.
+- `app/Http/Middleware/EnsureUserIsAdmin.php`: пускає в адмінку лише адміністратора.
+- `app/Models`: `Item` (заїзд), `Category`, `Application` (заявка), `User`.
+- `database/migrations`, `database/seeders`, `database/factories`: структура бази, демо-дані, фабрики для тестів.
+- `resources/views`: Blade-шаблони. `resources/js/app.js`: мобільне меню, підтвердження видалення, попередній перегляд фото.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Якщо не завантажуються фото (Windows)
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`php artisan serve` у Windows не передає серверу змінні `TEMP` і `TMP`, без них PHP не може прийняти файл. `AppServiceProvider` додає ці змінні сам. Якщо фото все одно не завантажуються, перезапустіть `php artisan serve`. Також у `php.ini` значення `upload_max_filesize` має бути не менше `2M`.

@@ -33,6 +33,12 @@ class UserFactory extends Factory
         ];
     }
 
+    // Адміністратор. Роль не входить у Fillable, але фабрика заповнює поля без цього обмеження.
+    public function admin(): static
+    {
+        return $this->state(['role' => 'admin']);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

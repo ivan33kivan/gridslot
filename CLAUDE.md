@@ -62,9 +62,9 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 ## Стан
 
-Готові етапи 1–11, на кожен є коміт. Наступний етап: 12.
+Готові всі етапи 1–12, на кожен є коміт. Далі користувач сам готує пояснювальну записку і презентацію (скриншоти робить сам).
 
-Відомо: стандартний `tests/Feature/ExampleTest.php` падає (немає RefreshDatabase, а головна читає з бази). Переробити на етапі 12.
+Тести: `php artisan test`, 37 Feature-тестів (147 перевірок) у `tests/Feature`, усі проходять. Після змін у коді запускати їх.
 
 ## Що вже зроблено (етапи 1–4)
 
@@ -93,6 +93,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 9. `CabinetController@index` (GET `/cabinet`, ім'я `cabinet`, група `auth`) бере заявки через `$user->applications()->with('item.category')->latest()`, тому чужих там бути не може. Кнопка «Скасувати» лише для активної заявки на заїзд, що ще не почався; сама дія йде через `applications.cancel` з перевіркою власника (403). «Дата подання» = `created_at`.
 - Етап 10. `ItemController@index`: параметри з адреси проходять через `Validator::make(...)->valid()` (неправильні, наприклад зіпсована дата, ігноруються), фільтри додаються через `when()`: `q` (LIKE по title), `category` (`whereRelation('category', 'slug', ...)`), `date_from` / `date_to` (`whereDate`, включно). `paginate(9)->withQueryString()`, посилання сторінок малює власний шаблон `partials/pagination` (`$items->links('partials.pagination')`). У MySQL пошук не залежить від регістру; у sqlite (тести етапу 12) LIKE ігнорує регістр лише для латиниці, тож у тестах шукати тим самим регістром, що в назві.
 - Етап 11. `Admin\StatsController` (GET `/admin/stats`, ім'я `admin.stats`): картки «усього заїздів», «опубліковано», «зареєстрованих користувачів» (лише role = user), «активних заявок»; топ-5 = `withActiveCount()->whereHas('activeApplications')->orderByDesc('active_count')->take(5)`, у таблиці смужка заповненості з підписаним відсотком. Перегляд заявок на конкретний заїзд зроблено ще на етапі 5 (`/admin/items/{item}`), зі статистики туди веде назва заїзду.
+- Етап 12. Фабрики `CategoryFactory`, `ItemFactory` (стани `draft`, `archived`, `past`), `ApplicationFactory` (`cancelled`), у `UserFactory` стан `admin()`; моделі Category, Item, Application мають `HasFactory`. Тести: `PublicPagesTest`, `AuthTest`, `ApplicationTest`, `AdminItemTest`, `CabinetAndStatsTest`, усі з `RefreshDatabase`. Стандартні ExampleTest і `welcome.blade.php` видалено. `.env.example` налаштовано під MySQL (`gridslot`, root без пароля) і локаль uk. README українською. Після дії з flash-повідомленням текст flash видно на наступній сторінці, тож у тестах каталогу перевіряти `assertViewHas('items', ...)`, а не `assertDontSee`.
 - Після входу Laravel видає новий CSRF-токен (`session()->regenerate()`), тому в curl-перевірках токен треба брати знову після входу чи реєстрації.
 
 ## Що залишилося (строго по порядку)
