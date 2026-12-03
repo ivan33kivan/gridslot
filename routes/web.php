@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
 use Illuminate\Support\Facades\Route;
@@ -11,9 +13,21 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/items', [ItemController::class, 'index'])->name('items.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])->whereNumber('item')->name('items.show');
 
+// Реєстрація і вхід тільки для гостей. Того, хто вже увійшов, middleware guest відправить на головну.
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
+
+    // Ім'я login обов'язкове: саме сюди middleware auth перенаправляє гостей
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
 // Адмінпанель: адреси /admin/..., імена маршрутів admin.*
-// Поки входу немає, сторінки відкриті. На етапі 7 група отримає middleware auth і admin.
-Route::prefix('admin')->name('admin.')->group(function () {
+// auth: гостя перенаправить на вхід; admin: користувач без ролі admin отримає 403.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Статус змінюється окремими кнопками, а не у формі редагування

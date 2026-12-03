@@ -7,7 +7,6 @@ use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
 use App\Models\Category;
 use App\Models\Item;
-use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
 // Керування заїздами в адмінпанелі: усі CRUD-дії, публікація й архівування
@@ -43,8 +42,8 @@ class ItemController extends Controller
             $data['image_path'] = $request->file('image')->store('items', 'public');
         }
 
-        // Автор заїзду. Входу ще немає (з'явиться на етапі 7), тому поки беремо адміністратора з бази.
-        $data['created_by'] = $request->user()?->id ?? User::where('role', 'admin')->value('id');
+        // Автор заїзду: адміністратор, який зараз увійшов
+        $data['created_by'] = $request->user()->id;
 
         // Новий заїзд завжди починає як чернетка, у каталозі його ще не видно
         $data['status'] = 'draft';
