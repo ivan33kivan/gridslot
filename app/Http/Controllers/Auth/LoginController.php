@@ -30,8 +30,8 @@ class LoginController extends Controller
         $user = $request->user();
 
         // intended: якщо гостя відправили на вхід із захищеної сторінки, повертаємо його туди.
-        // Інакше адміністратора ведемо в адмінпанель, решту на головну.
-        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('home'))
+        // Інакше адміністратора ведемо в адмінпанель, решту в особистий кабінет.
+        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('cabinet'))
             ->with('success', "Вітаємо, {$user->name}!");
     }
 

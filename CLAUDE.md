@@ -62,7 +62,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 ## Стан
 
-Готові етапи 1–8, на кожен є коміт. Наступний етап: 9.
+Готові етапи 1–9, на кожен є коміт. Наступний етап: 10.
 
 Відомо: стандартний `tests/Feature/ExampleTest.php` падає (немає RefreshDatabase, а головна читає з бази). Переробити на етапі 12.
 
@@ -86,10 +86,11 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 5. Адмін-маршрути мають імена `admin.*` і в шаблонах адмінки використовується `route()`. Спільні компоненти: `x-admin.nav`, `x-admin.item-actions`, `x-status-badge` (підписи статусів заїздів і заявок).
 - Етап 6. `UpdateItemRequest` наслідує `StoreItemRequest` і змінює два правила: незмінену дату старту (рядок у форматі `Y-m-d\TH:i` збігається з поточним) можна зберегти без `after:now`; для місткості є closure-правило «не менше активних заявок». Українські тексти помилок стоять у `messages()` самого Form Request, файлів `lang/` немає. Нові форми (реєстрація, вхід) теж мають мати власні `messages()`.
 - Етап 6. Фото: `mimetypes:image/jpeg,image/png,image/webp` (тип за вмістом файлу) і `max:2048`; зберігається через `store('items', 'public')`, при заміні і видаленні заїзду старий файл видаляється. У шаблонах адреса фото береться з атрибута `Item::image_url` (`Storage::disk('public')->url()`). Окремої кнопки «прибрати фото» немає. Попередній перегляд вибраного файлу робить `resources/js/app.js`.
-- Етап 7. `Auth\RegisterController` і `Auth\LoginController` з `RegisterRequest` / `LoginRequest` (власні `messages()`). Реєстрація передає в `User::create` лише name, email і `Hash::make(password)`, тому `role` з запиту ігнорується. Після входу `redirect()->intended()`: адмін за замовчуванням іде на `/admin`, решта на головну; після реєстрації на головну (на етапі 9 можна вести в кабінет). Є «Запам'ятати мене».
+- Етап 7. `Auth\RegisterController` і `Auth\LoginController` з `RegisterRequest` / `LoginRequest` (власні `messages()`). Реєстрація передає в `User::create` лише name, email і `Hash::make(password)`, тому `role` з запиту ігнорується. Після входу `redirect()->intended()`: адмін за замовчуванням іде на `/admin`, решта в `/cabinet`; після реєстрації в `/cabinet`. Є «Запам'ятати мене».
 - Етап 7. Middleware `EnsureUserIsAdmin` (alias `admin`) робить `abort(403, 'текст')`, а `errors/403.blade.php` показує цей текст. Для чужих заявок на етапі 9 так само `abort(403, '...')`. `/login` і `/register` у групі `guest`, `/logout` під `auth`, адмінка під `auth` + `admin`. `created_by` = `$request->user()->id`.
 - Етап 8. `ApplicationController@store` (POST `/items/{item}/apply`, ім'я `applications.store`): усі перевірки і запис у `DB::transaction` після `lockForUpdate` на рядку заїзду; кожна гілка повертає пару [тип flash, текст]. Повторне подання активує стару заявку. `cancel` (PATCH `/applications/{application}/cancel`, ім'я `applications.cancel`): лише власна заявка (`$application->user()->is($user)`, інакше 403), лише активна і лише до старту заїзду. Обидва маршрути в групі `auth` разом із `/logout`.
 - Етап 8. На детальній сторінці кнопку «Подати заявку» бачить і гість: middleware auth відправляє його на вхід, а після входу `intended` повертає на сторінку заїзду. Якщо є активна заявка, замість подання показується «Скасувати заявку» (з `data-confirm`). `created_at` заявки при повторній активації не змінюється.
+- Етап 9. `CabinetController@index` (GET `/cabinet`, ім'я `cabinet`, група `auth`) бере заявки через `$user->applications()->with('item.category')->latest()`, тому чужих там бути не може. Кнопка «Скасувати» лише для активної заявки на заїзд, що ще не почався; сама дія йде через `applications.cancel` з перевіркою власника (403). «Дата подання» = `created_at`.
 - Після входу Laravel видає новий CSRF-токен (`session()->regenerate()`), тому в curl-перевірках токен треба брати знову після входу чи реєстрації.
 
 ## Що залишилося (строго по порядку)
