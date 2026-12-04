@@ -35,3 +35,54 @@ document.querySelectorAll('input[type="file"][data-preview]').forEach((input) =>
         }
     });
 });
+
+// Картка гонщика в адмінці: з'являється при наведенні на ім'я або фокусі з клавіатури.
+// Картка має position: fixed, тому її не обрізає таблиця з прокручуванням.
+// Координати рахуємо від імені: під ним, а якщо внизу не вистачає місця, то над ним.
+const userCards = document.querySelectorAll('[data-user-card]');
+
+userCards.forEach((wrapper) => {
+    const trigger = wrapper.querySelector('a');
+    const card = wrapper.querySelector('[data-user-card-popup]');
+    let hideTimer;
+
+    const show = () => {
+        clearTimeout(hideTimer);
+        card.classList.remove('hidden');
+
+        const rect = trigger.getBoundingClientRect();
+        const gap = 8;
+        let top = rect.bottom + gap;
+
+        if (top + card.offsetHeight > window.innerHeight - gap) {
+            top = rect.top - card.offsetHeight - gap;
+        }
+
+        card.style.top = `${Math.max(gap, top)}px`;
+        card.style.left = `${Math.min(Math.max(gap, rect.left), window.innerWidth - card.offsetWidth - gap)}px`;
+    };
+
+    // Невелика затримка, щоб мишка встигла перейти з імені на саму картку
+    const hide = () => {
+        hideTimer = setTimeout(() => card.classList.add('hidden'), 150);
+    };
+
+    wrapper.addEventListener('mouseenter', show);
+    wrapper.addEventListener('mouseleave', hide);
+    trigger.addEventListener('focus', show);
+    trigger.addEventListener('blur', hide);
+});
+
+// Під час прокручування або після Escape ховаємо всі картки, щоб вони не висіли не на своєму місці
+const hideUserCards = () => {
+    document.querySelectorAll('[data-user-card-popup]').forEach((card) => card.classList.add('hidden'));
+};
+
+if (userCards.length) {
+    window.addEventListener('scroll', hideUserCards, { passive: true });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            hideUserCards();
+        }
+    });
+}

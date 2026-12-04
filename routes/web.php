@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ApplicationController as AdminApplicationControll
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
 use App\Http\Controllers\Admin\StatsController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -59,6 +60,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // Допуск гонщиків: рішення по окремій заявці (admin.applications.admit / reject)
     Route::patch('applications/{application}/admit', [AdminApplicationController::class, 'admit'])->name('applications.admit');
     Route::patch('applications/{application}/reject', [AdminApplicationController::class, 'reject'])->name('applications.reject');
+
+    // Профіль гонщика: дані, лічильники і всі його заявки (admin.users.show)
+    Route::get('users/{user}', [AdminUserController::class, 'show'])->whereNumber('user')->name('users.show');
 
     Route::get('stats', [StatsController::class, 'index'])->name('stats');
 });

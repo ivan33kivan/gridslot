@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -55,6 +56,29 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    // Лічильники гонщика для адмінки (картка при наведенні і сторінка профілю).
+    // withCount рахує все підзапитами в тому ж запиті, тому для списку гонщиків це один запит, а не по одному на кожного.
+    public function scopeWithRacingStats(Builder $query): void
+    {
+        $query->withCount([
+            'applications',
+            // Досвід: допущений, заявку не скасовано, заїзд уже закінчився
+            'applications as finished_races_count' => fn (Builder $q) => $q
+                ->where('status', 'active')
+                ->where('admission', 'admitted')
+                ->whereRelation('item', 'ends_at', '<', now()),
+            // Записаний зараз: активні заявки на заїзди, які ще не почалися
+            'applications as upcoming_count' => fn (Builder $q) => $q
+                ->where('status', 'active')
+                ->whereRelation('item', 'starts_at', '>', now()),
+            // Скасував сам (відхилені адміністратором сюди не входять)
+            'applications as self_cancelled_count' => fn (Builder $q) => $q
+                ->where('status', 'cancelled')
+                ->where('admission', '!=', 'rejected'),
+            'applications as rejected_count' => fn (Builder $q) => $q->where('admission', 'rejected'),
+        ]);
     }
 
     // Адреса аватарки для тегу <img> або null, якщо користувач її не завантажив

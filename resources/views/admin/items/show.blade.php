@@ -147,7 +147,8 @@
                             <tr class="align-top">
                                 <td class="px-4 py-3 text-zinc-500">{{ $loop->iteration }}</td>
                                 <td class="px-4 py-3">
-                                    <p class="font-medium">{{ $application->user->name }}</p>
+                                    {{-- Ім'я веде на профіль гонщика, при наведенні з'являється картка --}}
+                                    <x-admin.user-card :user="$application->user" />
                                     <p class="text-xs text-zinc-400">{{ $application->user->email }}</p>
                                     {{-- Досвід гонщика: допуски в заїздах, які вже закінчилися --}}
                                     <p class="mt-1 text-xs text-zinc-500">
@@ -157,18 +158,7 @@
                                 <td class="whitespace-nowrap px-4 py-3">{{ $application->created_at->format('d.m.Y, H:i') }}</td>
                                 <td class="px-4 py-3"><x-status-badge :status="$application->status" /></td>
                                 <td class="px-4 py-3">
-                                    @if ($application->status === 'cancelled' && ! $application->isRejected())
-                                        {{-- Гонщик скасував заявку сам: допуск уже не має значення --}}
-                                        <span class="text-zinc-600">—</span>
-                                    @else
-                                        <x-status-badge :status="$application->admission" />
-                                        @if ($application->isRejected())
-                                            <p class="mt-1 max-w-56 text-xs text-zinc-400">{{ $application->admission_note ?? 'Причину не вказано.' }}</p>
-                                        @endif
-                                        @if ($application->admission_decided_at)
-                                            <p class="mt-1 text-xs text-zinc-500">Рішення: {{ $application->admission_decided_at->format('d.m.Y, H:i') }}</p>
-                                        @endif
-                                    @endif
+                                    <x-admission :application="$application" with-date />
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($canDecide && $application->status === 'active')

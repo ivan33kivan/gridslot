@@ -59,15 +59,10 @@ class ItemController extends Controller
     {
         $item->load(['category', 'author']);
 
-        // Разом із гонщиком рахуємо його досвід: у скількох уже завершених заїздах його допускали
-        // (заявка допущена, не скасована, а заїзд закінчився). Один підзапит на весь список.
+        // Разом із гонщиком рахуємо його лічильники (User::scopeWithRacingStats): досвід у завершених заїздах,
+        // майбутні заявки, скасовані й відхилені. Їх показує картка при наведенні на ім'я.
         $applications = $item->applications()
-            ->with(['user' => fn ($query) => $query->withCount([
-                'applications as finished_races_count' => fn ($q) => $q
-                    ->where('status', 'active')
-                    ->where('admission', 'admitted')
-                    ->whereRelation('item', 'ends_at', '<', now()),
-            ])])
+            ->with(['user' => fn ($query) => $query->withRacingStats()])
             ->latest()
             ->get();
 

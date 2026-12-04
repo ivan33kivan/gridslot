@@ -64,7 +64,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 Готові всі етапи 1–12 і додатковий етап 13 (допуск учасників), на кожен є коміт. Далі користувач сам готує пояснювальну записку і презентацію (скриншоти робить сам).
 
-Тести: `php artisan test`, 54 Feature-тести (238 перевірок) у `tests/Feature`, усі проходять. Підсумок для записки: `docs/pidsumok-proektu.md` (оновлювати разом із кодом). Після змін у коді запускати їх.
+Тести: `php artisan test`, 57 Feature-тестів (251 перевірка) у `tests/Feature`, усі проходять. Підсумок для записки: `docs/pidsumok-proektu.md` (оновлювати разом із кодом). Після змін у коді запускати їх.
 
 ## Що вже зроблено (етапи 1–4)
 
@@ -100,6 +100,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 13 (допуск учасників). Міграція 2026_12_04_000002: `applications.admission` enum(pending, admitted, rejected) default pending, `admission_note` string(255) nullable, `admission_decided_at` timestamp nullable. `status` і його логіка не змінилися: pending і admitted займають місце, тому контрольний приклад 20/15 і сценарії розділу 7 працюють як раніше. Поля допуску не у Fillable, присвоюються напряму; у моделі `$attributes` admission = pending, методи `isPending/isAdmitted/isRejected`.
 - Етап 13. `Admin\ApplicationController`: `admit` (лише pending) і `reject` (pending або admitted, ставить rejected + cancelled, причина з `RejectApplicationRequest`: nullable, max:255). Спільні умови в `decisionError()`: заявка active, заїзд published (архів заморожений), старт попереду. Маршрути `PATCH admin/applications/{application}/admit|reject` (`admin.applications.admit|reject`). `ApplicationController@store` блокує повторну заявку після відхилення («Адміністратор відхилив вашу заявку на цей заїзд»), повторна активація скидає допуск у pending.
 - Етап 13. `/admin/items/{item}`: підсумок «на розгляді / допущено / відхилено» (перші два лише серед активних), колонка «Допуск», кнопки «Допустити» і «Відхилити» з полем причини і `data-confirm`, помилка причини один раз над таблицею. Біля гонщика `finished_races_count` (withCount: заявка active + admitted, `item.ends_at` минув). `/admin`: картка «Заявок на розгляді» (лише published і upcoming) і список таких заїздів із посиланнями. Кабінет і сторінка заїзду показують допуск; для відхиленої причина і без кнопки подання. `x-status-badge` знає pending/admitted/rejected. Фабрика: стани `admitted()`, `rejected($reason)`. Тести: `AdmissionTest` (9).
+- Після етапу 13: профіль гонщика для адміна `/admin/users/{user}` (`Admin\UserController@show`, ім'я `admin.users.show`, група auth + admin). Лічильники в `User::scopeWithRacingStats` (withCount: `applications_count`, `finished_races_count`, `upcoming_count`, `self_cancelled_count`, `rejected_count`), той самий scope підтягує гонщиків у `Admin\ItemController@show`. Компонент `x-admin.user-card`: ім'я-посилання на профіль і прихована картка з даними, яку `app.js` показує при наведенні або фокусі (`position: fixed`, щоб не обрізала таблиця з прокручуванням; ховається при прокручуванні та Escape). Компонент `x-admission` (бейдж допуску, причина, дата з `with-date`) спільний для адмінки, профілю і кабінету. Тести: `RacerProfileTest` (3).
 
 ## Що залишилося (строго по порядку)
 

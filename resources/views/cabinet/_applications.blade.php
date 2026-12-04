@@ -30,15 +30,8 @@
                     <td class="whitespace-nowrap px-4 py-3 text-zinc-400">{{ $application->created_at->format('d.m.Y, H:i') }}</td>
                     <td class="px-4 py-3"><x-status-badge :status="$application->status" /></td>
                     <td class="px-4 py-3">
-                        {{-- Рішення адміністратора. Для заявки, яку гонщик скасував сам, допуск уже не важливий. --}}
-                        @if ($application->status === 'cancelled' && ! $application->isRejected())
-                            <span class="text-zinc-600">—</span>
-                        @else
-                            <x-status-badge :status="$application->admission" />
-                            @if ($application->isRejected())
-                                <p class="mt-1 max-w-56 text-xs text-zinc-400">Причина: {{ $application->admission_note ?? 'не вказана.' }}</p>
-                            @endif
-                        @endif
+                        {{-- Рішення адміністратора (бейдж і причина відхилення) --}}
+                        <x-admission :application="$application" />
                     </td>
                     <td class="px-4 py-3 text-right">
                         {{-- Кнопки лише для зручності: ApplicationController перевіряє ці умови ще раз --}}
