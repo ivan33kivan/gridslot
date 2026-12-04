@@ -30,7 +30,9 @@
                     <td class="px-4 py-3"><x-status-badge :status="$application->status" /></td>
                     <td class="px-4 py-3 text-right">
                         {{-- Кнопки лише для зручності: ApplicationController перевіряє ці умови ще раз --}}
-                        @if ($application->status === 'active' && $item->starts_at->isFuture())
+                        @if ($application->status === 'active' && $item->status === 'archived')
+                            <span class="text-xs text-zinc-500">Заїзд в архіві</span>
+                        @elseif ($application->status === 'active' && $item->starts_at->isFuture())
                             <form method="POST" action="{{ route('applications.cancel', $application) }}"
                                   data-confirm="Скасувати заявку на заїзд «{{ $item->title }}»?">
                                 @csrf

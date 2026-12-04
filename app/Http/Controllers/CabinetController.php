@@ -18,9 +18,12 @@ class CabinetController extends Controller
             ->latest()
             ->get();
 
-        // Майбутні: активні заявки на заїзди, що ще не почалися. Решта (скасовані й минулі) іде в історію.
+        // Майбутні: активні заявки на опубліковані заїзди, що ще не почалися.
+        // Решта (скасовані, минулі й ті, що в архіві) іде в історію.
         [$upcoming, $history] = $applications->partition(
-            fn ($application) => $application->status === 'active' && $application->item->starts_at->isFuture()
+            fn ($application) => $application->status === 'active'
+                && $application->item->status === 'published'
+                && $application->item->starts_at->isFuture()
         );
 
         // Найближчий заїзд першим

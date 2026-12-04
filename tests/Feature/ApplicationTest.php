@@ -113,6 +113,28 @@ class ApplicationTest extends TestCase
         $this->assertSame('active', $application->fresh()->status);
     }
 
+    public function test_application_to_archived_item_cannot_be_cancelled(): void
+    {
+        // Заявку подали, поки заїзд був опублікований, потім адміністратор переніс його в архів
+        $application = Application::factory()->for(Item::factory()->archived())->create();
+
+        $this->actingAs($application->user)->get("/items/{$application->item_id}")
+            ->assertSee('Заїзд в архіві, заявку на нього вже не можна скасувати.')
+            ->assertDontSee('Скасувати заявку');
+
+        $this->actingAs($application->user)
+            ->patch("/applications/{$application->id}/cancel")
+            ->assertSessionHas('error', 'Заїзд в архіві, заявку на нього вже не можна скасувати.');
+
+        $this->assertSame('active', $application->fresh()->status);
+
+        // У кабінеті така заявка йде в історію, без кнопки скасування
+        $this->actingAs($application->user)->get('/cabinet')
+            ->assertViewHas('upcoming', fn ($upcoming) => $upcoming->isEmpty())
+            ->assertViewHas('history', fn ($history) => $history->count() === 1)
+            ->assertDontSee(route('applications.cancel', $application), false);
+    }
+
     public function test_item_page_shows_cancel_button_instead_of_apply(): void
     {
         $application = Application::factory()->create();

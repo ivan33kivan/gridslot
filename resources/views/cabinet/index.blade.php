@@ -68,7 +68,7 @@
 
         @if ($history->isNotEmpty())
             <h2 class="mt-10 text-2xl font-bold">Історія</h2>
-            <p class="mt-1 text-sm text-zinc-400">Скасовані заявки і заїзди, які вже розпочалися.</p>
+            <p class="mt-1 text-sm text-zinc-400">Скасовані заявки, заїзди, які вже розпочалися, і заїзди в архіві.</p>
             @include('cabinet._applications', ['applications' => $history])
         @endif
     @endif

@@ -60,7 +60,9 @@
                     {{-- Користувач уже записаний: замість подання показуємо скасування --}}
                     <p class="mt-3 text-sm font-semibold text-green-400">Ви записані на цей заїзд.</p>
 
-                    @if ($item->starts_at->isPast())
+                    @if ($item->status === 'archived')
+                        <p class="mt-2 text-sm text-zinc-400">Заїзд в архіві, заявку на нього вже не можна скасувати.</p>
+                    @elseif ($item->starts_at->isPast())
                         <p class="mt-2 text-sm text-zinc-400">Заїзд уже розпочався, скасувати заявку не можна.</p>
                     @else
                         <form method="POST" action="{{ route('applications.cancel', $application) }}" class="mt-4"
