@@ -20,18 +20,18 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
     });
 });
 
-// Попередній перегляд фото у формі заїзду: показуємо вибраний файл ще до збереження.
-// Файл усе одно перевіряє сервер, а перегляд лише допомагає адміністратору.
-const imageInput = document.getElementById('image');
-const imagePreview = document.getElementById('image-preview');
+// Попередній перегляд вибраного зображення (фото заїзду, аватарка) ще до збереження.
+// Поле файлу має атрибут data-preview з id тегу <img>, у якому показати картинку.
+// Файл усе одно перевіряє сервер, а перегляд лише допомагає людині.
+document.querySelectorAll('input[type="file"][data-preview]').forEach((input) => {
+    const preview = document.getElementById(input.dataset.preview);
 
-if (imageInput && imagePreview) {
-    imageInput.addEventListener('change', () => {
-        const file = imageInput.files[0];
+    input.addEventListener('change', () => {
+        const file = input.files[0];
 
-        if (file) {
-            imagePreview.src = URL.createObjectURL(file);
-            imagePreview.classList.remove('hidden');
+        if (file && preview) {
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
         }
     });
-}
+});

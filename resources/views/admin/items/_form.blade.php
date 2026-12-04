@@ -58,7 +58,7 @@
 
     <div class="md:col-span-2">
         <label for="image" class="block text-sm text-zinc-300">Фото</label>
-        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" data-preview="image-preview"
                class="mt-1 block w-full text-sm text-zinc-400 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-800 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-zinc-200 hover:file:bg-zinc-700">
         <p class="mt-1 text-xs text-zinc-500">
             JPEG, PNG або WebP, до 2 МБ.

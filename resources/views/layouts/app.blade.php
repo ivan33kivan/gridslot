@@ -36,7 +36,12 @@
                     @if (auth()->user()->role === 'admin')
                         <a href="{{ url('/admin') }}" class="{{ $navLink(request()->is('admin*')) }}">Адмінпанель</a>
                     @endif
-                    <a href="{{ url('/cabinet') }}" class="{{ $navLink(request()->is('cabinet')) }}">Кабінет</a>
+                    <a href="{{ url('/cabinet') }}" class="{{ $navLink(request()->is('cabinet*')) }}">
+                        <span class="flex items-center gap-2">
+                            <x-avatar :user="auth()->user()" size="sm" />
+                            Кабінет
+                        </span>
+                    </a>
 
                     {{-- Вихід тільки POST-запитом із CSRF-токеном, звичайним посиланням його не викликати --}}
                     <form method="POST" action="{{ url('/logout') }}">

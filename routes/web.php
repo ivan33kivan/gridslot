@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CabinetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Публічні сторінки
@@ -31,6 +32,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/cabinet', [CabinetController::class, 'index'])->name('cabinet');
+
+    // Налаштування профілю: дані, аватарка, пароль
+    Route::get('/cabinet/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/cabinet/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/cabinet/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+    Route::put('/cabinet/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     Route::post('/items/{item}/apply', [ApplicationController::class, 'store'])->whereNumber('item')->name('applications.store');
     Route::patch('/applications/{application}/cancel', [ApplicationController::class, 'cancel'])->name('applications.cancel');

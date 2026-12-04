@@ -64,7 +64,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 Готові всі етапи 1–12, на кожен є коміт. Далі користувач сам готує пояснювальну записку і презентацію (скриншоти робить сам).
 
-Тести: `php artisan test`, 37 Feature-тестів (147 перевірок) у `tests/Feature`, усі проходять. Після змін у коді запускати їх.
+Тести: `php artisan test`, 44 Feature-тести (178 перевірок) у `tests/Feature`, усі проходять. Підсумок для записки: `docs/pidsumok-proektu.md` (оновлювати разом із кодом). Після змін у коді запускати їх.
 
 ## Що вже зроблено (етапи 1–4)
 
@@ -94,6 +94,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Етап 10. `ItemController@index`: параметри з адреси проходять через `Validator::make(...)->valid()` (неправильні, наприклад зіпсована дата, ігноруються), фільтри додаються через `when()`: `q` (LIKE по title), `category` (`whereRelation('category', 'slug', ...)`), `date_from` / `date_to` (`whereDate`, включно). `paginate(9)->withQueryString()`, посилання сторінок малює власний шаблон `partials/pagination` (`$items->links('partials.pagination')`). У MySQL пошук не залежить від регістру; у sqlite (тести етапу 12) LIKE ігнорує регістр лише для латиниці, тож у тестах шукати тим самим регістром, що в назві.
 - Етап 11. `Admin\StatsController` (GET `/admin/stats`, ім'я `admin.stats`): картки «усього заїздів», «опубліковано», «зареєстрованих користувачів» (лише role = user), «активних заявок»; топ-5 = `withActiveCount()->whereHas('activeApplications')->orderByDesc('active_count')->take(5)`, у таблиці смужка заповненості з підписаним відсотком. Перегляд заявок на конкретний заїзд зроблено ще на етапі 5 (`/admin/items/{item}`), зі статистики туди веде назва заїзду.
 - Етап 12. Фабрики `CategoryFactory`, `ItemFactory` (стани `draft`, `archived`, `past`), `ApplicationFactory` (`cancelled`), у `UserFactory` стан `admin()`; моделі Category, Item, Application мають `HasFactory`. Тести: `PublicPagesTest`, `AuthTest`, `ApplicationTest`, `AdminItemTest`, `CabinetAndStatsTest`, усі з `RefreshDatabase`. Стандартні ExampleTest і `welcome.blade.php` видалено. `.env.example` налаштовано під MySQL (`gridslot`, root без пароля) і локаль uk. README українською. Після дії з flash-повідомленням текст flash видно на наступній сторінці, тож у тестах каталогу перевіряти `assertViewHas('items', ...)`, а не `assertDontSee`.
+- Після етапу 12 кабінет доопрацьовано: `users.avatar_path` (міграція 2026_12_04), `ProfileController` (`/cabinet/profile`, `PUT /cabinet/profile`, `DELETE /cabinet/avatar`, `PUT /cabinet/password`), `UpdateProfileRequest` (email унікальний, крім власного), `UpdatePasswordRequest` (правило `current_password`). `avatar_path` не в Fillable, присвоювати напряму. Компонент `x-avatar` (фото або ініціали з `User::initials`), аватарка є в меню. Кабінет ділить заявки через `partition()` на майбутні (активні, старт попереду) та історію; для скасованої заявки на відкритий заїзд з місцями є «Подати знову». Попередній перегляд фото в `app.js` спільний: поле файлу з `data-preview="id-тегу-img"`. `UserSeeder` чистить папку `avatars`.
 - Після входу Laravel видає новий CSRF-токен (`session()->regenerate()`), тому в curl-перевірках токен треба брати знову після входу чи реєстрації.
 
 ## Що залишилося (строго по порядку)
