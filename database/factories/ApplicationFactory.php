@@ -22,4 +22,21 @@ class ApplicationFactory extends Factory
     {
         return $this->state(['status' => 'cancelled']);
     }
+
+    // Адміністратор допустив гонщика
+    public function admitted(): static
+    {
+        return $this->state(['admission' => 'admitted', 'admission_decided_at' => now()]);
+    }
+
+    // Адміністратор відхилив заявку: вона скасована і не займає місця
+    public function rejected(?string $reason = null): static
+    {
+        return $this->state([
+            'status' => 'cancelled',
+            'admission' => 'rejected',
+            'admission_note' => $reason,
+            'admission_decided_at' => now(),
+        ]);
+    }
 }

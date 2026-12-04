@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
 use App\Http\Controllers\Admin\StatsController;
@@ -54,6 +55,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Сім CRUD-маршрутів: index, create, store, show, edit, update, destroy
     Route::resource('items', AdminItemController::class);
+
+    // Допуск гонщиків: рішення по окремій заявці (admin.applications.admit / reject)
+    Route::patch('applications/{application}/admit', [AdminApplicationController::class, 'admit'])->name('applications.admit');
+    Route::patch('applications/{application}/reject', [AdminApplicationController::class, 'reject'])->name('applications.reject');
 
     Route::get('stats', [StatsController::class, 'index'])->name('stats');
 });

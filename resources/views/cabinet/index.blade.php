@@ -35,6 +35,10 @@
                     {{-- Скільки лишилося до старту українською: «за 10 днів». Тижні пропускаємо, щоб не округлювало. --}}
                     <span class="font-semibold text-green-400">{{ $next->item->starts_at->locale('uk')->diffForHumans(['skip' => 'week']) }}</span>
                 </p>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <span class="text-zinc-400">Допуск:</span>
+                    <x-status-badge :status="$next->admission" />
+                </div>
             @else
                 <p class="mt-1 text-zinc-300">Ви поки не записані на жоден майбутній заїзд.</p>
                 <a href="{{ route('items.index') }}"
@@ -68,7 +72,7 @@
 
         @if ($history->isNotEmpty())
             <h2 class="mt-10 text-2xl font-bold">Історія</h2>
-            <p class="mt-1 text-sm text-zinc-400">Скасовані заявки, заїзди, які вже розпочалися, і заїзди в архіві.</p>
+            <p class="mt-1 text-sm text-zinc-400">Скасовані й відхилені заявки, заїзди, які вже розпочалися, і заїзди в архіві.</p>
             @include('cabinet._applications', ['applications' => $history])
         @endif
     @endif

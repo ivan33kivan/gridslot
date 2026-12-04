@@ -60,6 +60,21 @@
                     {{-- Користувач уже записаний: замість подання показуємо скасування --}}
                     <p class="mt-3 text-sm font-semibold text-green-400">Ви записані на цей заїзд.</p>
 
+                    {{-- Стан допуску: рішення адміністратора по цій заявці --}}
+                    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                        <span class="text-zinc-400">Допуск:</span>
+                        <x-status-badge :status="$application->admission" />
+                    </div>
+                    <p class="mt-2 text-sm text-zinc-400">
+                        @if ($application->isAdmitted())
+                            Адміністратор допустив вас до заїзду.
+                        @elseif ($item->status !== 'published' || $item->starts_at->isPast())
+                            Рішення про допуск так і не прийняли.
+                        @else
+                            Місце за вами вже закріплене. Адміністратор ще розглядає заявку.
+                        @endif
+                    </p>
+
                     @if ($item->status === 'archived')
                         <p class="mt-2 text-sm text-zinc-400">Заїзд в архіві, заявку на нього вже не можна скасувати.</p>
                     @elseif ($item->starts_at->isPast())
@@ -75,6 +90,14 @@
                             </button>
                         </form>
                     @endif
+                @elseif ($application?->isRejected())
+                    {{-- Після відхилення подати заявку знову не можна, тому кнопки подання немає --}}
+                    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                        <span class="text-zinc-400">Допуск:</span>
+                        <x-status-badge status="rejected" />
+                    </div>
+                    <p class="mt-2 text-sm text-red-300">Адміністратор відхилив вашу заявку на цей заїзд.</p>
+                    <p class="mt-1 text-sm text-zinc-400">Причина: {{ $application->admission_note ?? 'не вказана.' }}</p>
                 @elseif ($item->status === 'archived')
                     <p class="mt-3 text-sm text-zinc-400">Заїзд в архіві, заявки на нього не приймаються.</p>
                 @elseif ($item->status === 'draft')

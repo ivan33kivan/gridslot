@@ -59,7 +59,17 @@ class ItemController extends Controller
     {
         $item->load(['category', 'author']);
 
-        $applications = $item->applications()->with('user')->latest()->get();
+        // Разом із гонщиком рахуємо його досвід: у скількох уже завершених заїздах його допускали
+        // (заявка допущена, не скасована, а заїзд закінчився). Один підзапит на весь список.
+        $applications = $item->applications()
+            ->with(['user' => fn ($query) => $query->withCount([
+                'applications as finished_races_count' => fn ($q) => $q
+                    ->where('status', 'active')
+                    ->where('admission', 'admitted')
+                    ->whereRelation('item', 'ends_at', '<', now()),
+            ])])
+            ->latest()
+            ->get();
 
         return view('admin.items.show', compact('item', 'applications'));
     }

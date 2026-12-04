@@ -32,6 +32,11 @@ class ApplicationController extends Controller
             // Пара користувач + заїзд у таблиці унікальна, тож запис може бути лише один
             $application = Application::where('user_id', $user->id)->where('item_id', $item->id)->first();
 
+            // Відхилену адміністратором заявку подати знову не можна, рішення остаточне
+            if ($application?->isRejected()) {
+                return ['error', 'Адміністратор відхилив вашу заявку на цей заїзд.'];
+            }
+
             if ($application?->status === 'active') {
                 return ['error', 'Ви вже подали заявку на цей заїзд.'];
             }
@@ -43,9 +48,15 @@ class ApplicationController extends Controller
             }
 
             if ($application) {
-                // Повторне подання після скасування: активуємо стару заявку, нового запису не створюємо
-                $application->update(['status' => 'active']);
+                // Повторне подання після скасування: активуємо стару заявку, нового запису не створюємо.
+                // Попереднє рішення адміністратора вже не діє, тому заявка знову йде на розгляд.
+                $application->status = 'active';
+                $application->admission = 'pending';
+                $application->admission_note = null;
+                $application->admission_decided_at = null;
+                $application->save();
             } else {
+                // Нова заявка отримує admission = pending за замовчуванням
                 Application::create(['user_id' => $user->id, 'item_id' => $item->id, 'status' => 'active']);
             }
 
