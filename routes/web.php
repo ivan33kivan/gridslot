@@ -14,6 +14,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RacerController;
 use Illuminate\Support\Facades\Route;
 
 // Публічні сторінки
@@ -21,6 +22,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/items', [ItemController::class, 'index'])->name('items.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])->whereNumber('item')->name('items.show');
 Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
+// Сторінка гонщика. Приховану бачать лише власник і адміністратор, для решти її ніби немає (404).
+Route::get('/racers/{user}', [RacerController::class, 'show'])->whereNumber('user')->name('racers.show');
 
 // Реєстрація і вхід тільки для гостей. Того, хто вже увійшов, middleware guest відправить на головну.
 Route::middleware('guest')->group(function () {
@@ -43,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/cabinet/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/cabinet/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
     Route::put('/cabinet/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::put('/cabinet/racer', [ProfileController::class, 'updateRacer'])->name('profile.racer');
 
     Route::post('/items/{item}/apply', [ApplicationController::class, 'store'])->whereNumber('item')->name('applications.store');
     Route::patch('/applications/{application}/cancel', [ApplicationController::class, 'cancel'])->name('applications.cancel');

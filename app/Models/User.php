@@ -15,7 +15,11 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password'])]
+// Поля профілю гонщика користувач редагує сам, тому вони тут. role і avatar_path лишаються поза Fillable.
+#[Fillable([
+    'name', 'email', 'password',
+    'racing_number', 'city', 'vehicle', 'bio', 'birth_date', 'show_age', 'profile_public',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,12 +36,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'racing_number' => 'integer',
+            'birth_date' => 'date',
+            'show_age' => 'boolean',
+            'profile_public' => 'boolean',
         ];
     }
-    
-    // Роль за замовчуванням для нового об'єкта ще до збереження в базу
+
+    // Значення за замовчуванням для нового об'єкта ще до збереження в базу (такі самі, як default у міграціях)
     protected $attributes = [
         'role' => 'user',
+        'show_age' => false,
+        'profile_public' => true,
     ];
 
     // Заїзди, створені користувачем (для адміністратора)
@@ -99,5 +109,40 @@ class User extends Authenticatable
         return Attribute::get(fn () => mb_strtoupper(
             Str::of($this->name)->explode(' ')->filter()->take(2)->map(fn ($word) => mb_substr($word, 0, 1))->implode('')
         ));
+    }
+
+    // ---------- Профіль гонщика (етап 15) ----------
+
+    // Повних років з дати народження або null, якщо дату не вказано
+    protected function age(): Attribute
+    {
+        return Attribute::get(fn () => $this->birth_date?->age);
+    }
+
+    // «грудня 2026» для рядка «У спільноті з ...». Контекст 'D MMMM' дає місяць у родовому відмінку.
+    protected function memberSince(): Attribute
+    {
+        return Attribute::get(function () {
+            $date = $this->created_at->locale('uk');
+
+            return $date->getTranslatedMonthName('D MMMM') . ' ' . $date->year;
+        });
+    }
+
+    // Чи має гонщик публічну сторінку, на яку можна ставити посилання.
+    // В адміністратора сторінки гонщика немає взагалі.
+    public function hasPublicPage(): bool
+    {
+        return ! $this->isAdmin() && $this->profile_public;
+    }
+
+    // Хто може відкрити сторінку гонщика: публічну бачать усі, приховану лише власник і адміністратор
+    public function racerPageVisibleTo(?User $viewer): bool
+    {
+        if ($this->isAdmin()) {
+            return false;
+        }
+
+        return $this->profile_public || $viewer?->is($this) || $viewer?->isAdmin();
     }
 }

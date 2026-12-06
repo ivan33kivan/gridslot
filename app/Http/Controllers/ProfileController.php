@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\UpdateRacerProfileRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -49,6 +50,15 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profile.edit')->with('success', 'Аватарку прибрано.');
+    }
+
+    // Блок «Профіль гонщика»: номер, місто, авто, про себе, дата народження, галочки видимості.
+    // Поля в Fillable, тому fill() бере лише перевірені значення з Form Request.
+    public function updateRacer(UpdateRacerProfileRequest $request)
+    {
+        $request->user()->fill($request->validated())->save();
+
+        return redirect()->route('profile.edit')->with('success', 'Профіль гонщика збережено.');
     }
 
     public function updatePassword(UpdatePasswordRequest $request)

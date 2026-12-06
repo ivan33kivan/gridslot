@@ -30,7 +30,7 @@
                     <td class="px-4 py-3">
                         <span class="flex items-center gap-3">
                             <x-avatar :user="$result->user" size="sm" />
-                            <span class="font-medium">{{ $result->user->name }}</span>
+                            <x-racer-name :user="$result->user" />
                             @if ($result->position === null)
                                 <span class="text-xs text-zinc-500">не фінішував</span>
                             @endif

@@ -16,10 +16,19 @@
                 <p class="text-lg font-semibold">{{ $user->name }}</p>
                 <p class="break-all text-sm text-zinc-400">{{ $user->email }}</p>
                 <p class="mt-1 text-xs text-zinc-500">У GridSlot з {{ $user->created_at->format('d.m.Y') }}</p>
-                <a href="{{ route('profile.edit') }}"
-                   class="mt-3 inline-block rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-800">
-                    Редагувати профіль
-                </a>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="{{ route('profile.edit') }}"
+                       class="inline-block rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-800">
+                        Редагувати профіль
+                    </a>
+                    {{-- В адміністратора сторінки гонщика немає --}}
+                    @unless ($user->isAdmin())
+                        <a href="{{ route('racers.show', $user) }}"
+                           class="inline-block rounded-md border border-red-800 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-950">
+                            Моя сторінка гонщика
+                        </a>
+                    @endunless
+                </div>
             </div>
         </div>
 

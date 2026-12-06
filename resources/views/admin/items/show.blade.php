@@ -150,6 +150,13 @@
                                     {{-- Ім'я веде на профіль гонщика, при наведенні з'являється картка --}}
                                     <x-admin.user-card :user="$application->user" />
                                     <p class="text-xs text-zinc-400">{{ $application->user->email }}</p>
+                                    {{-- Вік потрібен адміністратору, коли він вирішує про допуск --}}
+                                    <p class="text-xs text-zinc-400">
+                                        @if ($application->user->racing_number)
+                                            <span class="font-mono font-semibold text-red-400">#{{ $application->user->racing_number }}</span> ·
+                                        @endif
+                                        {{ $application->user->birth_date ? 'вік: ' . $application->user->age . ' р.' : 'вік не вказано' }}
+                                    </p>
                                     {{-- Досвід гонщика: допуски в заїздах, які вже закінчилися --}}
                                     <p class="mt-1 text-xs text-zinc-500">
                                         Завершених заїздів з допуском: <span class="font-semibold text-zinc-300">{{ $application->user->finished_races_count }}</span>

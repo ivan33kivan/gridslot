@@ -29,16 +29,27 @@ class Leaderboard
     {
         return self::results($category, $season)
             ->groupBy('user_id')
-            ->map(fn (Collection $results) => (object) [
-                'user' => $results->first()->user,
-                'races' => $results->count(),
-                'wins' => $results->where('position', 1)->count(),
-                'podiums' => $results->filter(fn ($result) => $result->position !== null && $result->position <= 3)->count(),
-                'points' => $results->sum('points'),
-            ])
+            ->map(function (Collection $results) {
+                $row = self::summarize($results);
+                $row->user = $results->first()->user;
+
+                return $row;
+            })
             ->sort(fn ($a, $b) => [$b->points, $b->wins, $b->podiums] <=> [$a->points, $a->wins, $a->podiums]
                 ?: strcmp($a->user->name, $b->user->name))
             ->values();
+    }
+
+    // Підсумок за набором результатів одного гонщика: заїздів, перемог, подіумів, очок.
+    // Спільний для рейтингу і сторінки гонщика, щоб рахувати однаково.
+    public static function summarize(Collection $results): object
+    {
+        return (object) [
+            'races' => $results->count(),
+            'wins' => $results->where('position', 1)->count(),
+            'podiums' => $results->filter(fn ($result) => $result->position !== null && $result->position <= 3)->count(),
+            'points' => $results->sum('points'),
+        ];
     }
 
     // Рекорди кіл: найшвидше коло кожного завершеного заїзду (траси різні, тому між собою їх не порівнюємо).

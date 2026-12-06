@@ -72,7 +72,7 @@
                         </span>
                         <x-avatar :user="$row->user" />
                         <div class="min-w-0">
-                            <p class="truncate font-semibold">{{ $row->user->name }}</p>
+                            <x-racer-name :user="$row->user" class="font-semibold" />
                             <p class="text-sm text-zinc-400">Очки: <span class="font-semibold text-zinc-100">{{ $row->points }}</span> · перемог: {{ $row->wins }}</p>
                         </div>
                     </div>

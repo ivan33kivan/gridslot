@@ -19,6 +19,27 @@
             <p class="mt-1 text-sm text-zinc-500">
                 У GridSlot з {{ $user->created_at->format('d.m.Y') }} · усього заявок: {{ $user->applications_count }}
             </p>
+
+            {{-- Профіль гонщика. Адміністратор бачить дату народження і вік завжди. --}}
+            @unless ($user->isAdmin())
+                <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                    <div><dt class="inline text-zinc-500">Номер:</dt> <dd class="inline font-mono font-semibold text-red-400">{{ $user->racing_number ? '#' . $user->racing_number : '—' }}</dd></div>
+                    <div>
+                        <dt class="inline text-zinc-500">Вік:</dt>
+                        <dd class="inline">
+                            {{ $user->birth_date ? $user->age . ' р. (' . $user->birth_date->format('d.m.Y') . ')' : 'не вказано' }}
+                            @if ($user->birth_date && ! $user->show_age)
+                                <span class="text-xs text-zinc-500">· прихований на сторінці</span>
+                            @endif
+                        </dd>
+                    </div>
+                    <div><dt class="inline text-zinc-500">Місто:</dt> <dd class="inline">{{ $user->city ?? '—' }}</dd></div>
+                    <div><dt class="inline text-zinc-500">Авто:</dt> <dd class="inline">{{ $user->vehicle ?? '—' }}</dd></div>
+                </dl>
+                <a href="{{ route('racers.show', $user) }}" class="mt-3 inline-block text-sm font-semibold text-red-400 hover:text-red-300">
+                    Сторінка гонщика{{ $user->profile_public ? '' : ' (прихована від інших)' }} →
+                </a>
+            @endunless
         </div>
     </div>
 

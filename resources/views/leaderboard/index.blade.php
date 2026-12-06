@@ -83,7 +83,7 @@
                                 <td class="px-4 py-3">
                                     <span class="flex items-center gap-3">
                                         <x-avatar :user="$row->user" size="sm" />
-                                        <span class="font-medium">{{ $row->user->name }}</span>
+                                        <x-racer-name :user="$row->user" />
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-right">{{ $row->races }}</td>
@@ -117,7 +117,7 @@
                         <p class="mt-3 font-mono text-2xl font-bold text-violet-300">{{ $record->best_lap }}</p>
                         <p class="mt-2 flex items-center gap-2 text-sm text-zinc-300">
                             <x-avatar :user="$record->user" size="sm" />
-                            {{ $record->user->name }}
+                            <x-racer-name :user="$record->user" />
                         </p>
                     </div>
                 @endforeach

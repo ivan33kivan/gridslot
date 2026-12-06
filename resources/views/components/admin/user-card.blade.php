@@ -25,6 +25,18 @@
             {{ $user->isAdmin() ? 'Адміністратор' : 'Гонщик' }} · у GridSlot з {{ $user->created_at->format('d.m.Y') }}
         </span>
 
+        {{-- Адміністратор бачить вік і дату народження завжди, навіть якщо гонщик сховав вік на своїй сторінці --}}
+        <span class="mt-1 block text-xs text-zinc-300">
+            @if ($user->racing_number)
+                <span class="font-mono font-semibold text-red-400">#{{ $user->racing_number }}</span> ·
+            @endif
+            @if ($user->birth_date)
+                {{ $user->age }} р. ({{ $user->birth_date->format('d.m.Y') }})
+            @else
+                вік не вказано
+            @endif
+        </span>
+
         <span class="mt-3 grid grid-cols-2 gap-2 text-xs">
             @foreach ([
                 ['Завершених заїздів з допуском', $user->finished_races_count],
@@ -39,9 +51,15 @@
             @endforeach
         </span>
 
-        <a href="{{ route('admin.users.show', $user) }}" tabindex="-1"
-           class="mt-3 block text-xs font-semibold text-red-400 hover:text-red-300">
-            Відкрити профіль →
-        </a>
+        <span class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+            <a href="{{ route('admin.users.show', $user) }}" tabindex="-1" class="text-red-400 hover:text-red-300">
+                Відкрити профіль →
+            </a>
+            @unless ($user->isAdmin())
+                <a href="{{ route('racers.show', $user) }}" tabindex="-1" class="text-zinc-300 hover:text-white">
+                    Сторінка гонщика{{ $user->profile_public ? '' : ' (прихована)' }} →
+                </a>
+            @endunless
+        </span>
     </span>
 </span>
