@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Requests\UpdateRacerProfileRequest;
+use App\Models\User;
+use App\Support\Leaderboard;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,7 +18,8 @@ class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('cabinet.profile', ['user' => $request->user()]);
+        // Лідер рейтингу: лише він може обрати номер 1 (підказка біля поля номера)
+        return view('cabinet.profile', ['user' => $request->user(), 'leader' => Leaderboard::leader()]);
     }
 
     public function update(UpdateProfileRequest $request)
@@ -56,7 +60,16 @@ class ProfileController extends Controller
     // Поля в Fillable, тому fill() бере лише перевірені значення з Form Request.
     public function updateRacer(UpdateRacerProfileRequest $request)
     {
-        $request->user()->fill($request->validated())->save();
+        $user = $request->user();
+
+        DB::transaction(function () use ($request, $user) {
+            // Номер 1 належить лідеру рейтингу: коли лідер його бере, у колишнього власника номер знімаємо
+            if ($request->leaderTakesNumberOne()) {
+                User::where('racing_number', 1)->whereKeyNot($user->id)->update(['racing_number' => null]);
+            }
+
+            $user->fill($request->validated())->save();
+        });
 
         return redirect()->route('profile.edit')->with('success', 'Профіль гонщика збережено.');
     }

@@ -122,7 +122,14 @@
                         <input type="number" id="racing_number" name="racing_number" min="1" max="999"
                                value="{{ old('racing_number', $user->racing_number) }}" placeholder="Наприклад, 27"
                                class="{{ $field('racing_number') }}">
-                        <p class="mt-1 text-xs text-zinc-500">Від 1 до 999. Номер не може бути таким самим, як в іншого гонщика.</p>
+                        <p class="mt-1 text-xs text-zinc-500">
+                            Від 1 до 999. Номер не може бути таким самим, як в іншого гонщика.
+                            @if ($leader?->is($user))
+                                <span class="font-semibold text-amber-300">Ви лідер рейтингу, тож можете взяти номер 1.</span>
+                            @else
+                                Номер 1 може обрати лише лідер рейтингу{{ $leader ? ' (зараз це ' . $leader->name . ')' : '' }}.
+                            @endif
+                        </p>
                         @error('racing_number') <p class="{{ $error }}">{{ $message }}</p> @enderror
                     </div>
 

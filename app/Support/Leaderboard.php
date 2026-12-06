@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Item;
 use App\Models\Result;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -38,6 +39,15 @@ class Leaderboard
             ->sort(fn ($a, $b) => [$b->points, $b->wins, $b->podiums] <=> [$a->points, $a->wins, $a->podiums]
                 ?: strcmp($a->user->name, $b->user->name))
             ->values();
+    }
+
+    // Лідер рейтингу: перший у заліку останнього сезону з результатами (як на /leaderboard за замовчуванням).
+    // Лише він може обрати гоночний номер 1. Null, якщо результатів ще немає.
+    public static function leader(): ?User
+    {
+        $season = self::seasons()->first();
+
+        return $season ? self::standings(null, $season)->first()?->user : null;
     }
 
     // Підсумок за набором результатів одного гонщика: заїздів, перемог, подіумів, очок.

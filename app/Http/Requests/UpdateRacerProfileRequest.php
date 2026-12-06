@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Leaderboard;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,11 +31,37 @@ class UpdateRacerProfileRequest extends FormRequest
         ]);
     }
 
+    // Чи хоче лідер рейтингу взяти номер 1. Тоді номер забирається в попереднього власника (ProfileController@updateRacer).
+    public function leaderTakesNumberOne(): bool
+    {
+        // Рахуємо один раз за запит: рейтинг потрібен і в правилах, і в контролері
+        return $this->leaderTakesOne ??= (int) $this->input('racing_number') === 1
+            && (bool) Leaderboard::leader()?->is($this->user());
+    }
+
+    private ?bool $leaderTakesOne = null;
+
     public function rules(): array
     {
+        $numberRules = [
+            'nullable', 'integer', 'between:1,999',
+            // Номер 1 обирає лише лідер рейтингу. Хто вже має номер 1 (колишній лідер), може його зберегти,
+            // поки новий лідер не забере номер собі.
+            function (string $attribute, mixed $value, \Closure $fail) {
+                if ((int) $value === 1 && $this->user()->racing_number !== 1 && ! $this->leaderTakesNumberOne()) {
+                    $fail('Номер 1 може обрати лише лідер рейтингу сезону.');
+                }
+            },
+        ];
+
+        // Номер не може повторюватися, але власний номер зайнятим не вважається.
+        // Лідеру, який бере номер 1, унікальність не заважає: номер перейде до нього.
+        if (! $this->leaderTakesNumberOne()) {
+            $numberRules[] = Rule::unique('users', 'racing_number')->ignore($this->user()->id);
+        }
+
         return [
-            // Номер не може повторюватися, але власний номер зайнятим не вважається
-            'racing_number' => ['nullable', 'integer', 'between:1,999', Rule::unique('users', 'racing_number')->ignore($this->user()->id)],
+            'racing_number' => $numberRules,
             'city' => ['nullable', 'string', 'max:100'],
             'vehicle' => ['nullable', 'string', 'max:100'],
             'bio' => ['nullable', 'string', 'max:500'],

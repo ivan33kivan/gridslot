@@ -86,6 +86,36 @@ class RacerPageTest extends TestCase
         $this->actingAs($first)->put('/cabinet/racer', ['racing_number' => 27, 'profile_public' => '1'])->assertSessionHasNoErrors();
     }
 
+    public function test_only_leader_can_choose_number_one(): void
+    {
+        $leader = User::factory()->create();
+        $second = User::factory()->create();
+        $item = Item::factory()->past()->create();
+        Result::factory()->for($item)->for($leader)->create(['position' => 1]);
+        Result::factory()->for($item)->for($second)->create(['position' => 2]);
+
+        // Не лідер номер 1 обрати не може
+        $this->actingAs($second)->put('/cabinet/racer', ['racing_number' => 1])
+            ->assertSessionHasErrors(['racing_number' => 'Номер 1 може обрати лише лідер рейтингу сезону.']);
+
+        // Лідер може
+        $this->actingAs($leader)->put('/cabinet/racer', ['racing_number' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(1, $leader->fresh()->racing_number);
+
+        // Другий гонщик виграє ще два заїзди і стає лідером
+        foreach (Item::factory(2)->past()->create() as $won) {
+            Result::factory()->for($won)->for($second)->create(['position' => 1]);
+        }
+
+        // Колишній лідер може зберегти профіль з номером 1, поки новий лідер його не забрав
+        $this->actingAs($leader)->put('/cabinet/racer', ['racing_number' => 1, 'city' => 'Київ'])->assertSessionHasNoErrors();
+
+        // Новий лідер забирає номер 1: у колишнього номер знімається
+        $this->actingAs($second)->put('/cabinet/racer', ['racing_number' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(1, $second->fresh()->racing_number);
+        $this->assertNull($leader->fresh()->racing_number);
+    }
+
     public function test_first_win_achievement_appears_after_first_place(): void
     {
         $racer = User::factory()->create();
