@@ -9,6 +9,12 @@
     <a href="{{ route('admin.items.edit', $item) }}"
        class="{{ $button }} border-zinc-700 text-zinc-200 hover:bg-zinc-800">Змінити</a>
 
+    {{-- Результати вносять лише для завершеного заїзду; ту саму умову перевіряє Admin\ResultController --}}
+    @if ($item->acceptsResults())
+        <a href="{{ route('admin.items.results.edit', $item) }}"
+           class="{{ $button }} border-violet-700 text-violet-300 hover:bg-violet-950">Результати</a>
+    @endif
+
     {{-- Опублікований заїзд можна архівувати, чернетку чи архівний опублікувати --}}
     @if ($item->status === 'published')
         <form method="POST" action="{{ route('admin.items.archive', $item) }}"

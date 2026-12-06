@@ -21,6 +21,13 @@ class UserController extends Controller
             ->sortByDesc(fn ($application) => $application->item->starts_at)
             ->values();
 
-        return view('admin.users.show', compact('user', 'applications'));
+        // Результати гонщика, новіші заїзди першими
+        $results = $user->results()
+            ->with('item.category')
+            ->get()
+            ->sortByDesc(fn ($result) => $result->item->starts_at)
+            ->values();
+
+        return view('admin.users.show', compact('user', 'applications', 'results'));
     }
 }

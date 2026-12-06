@@ -31,6 +31,7 @@
             <div id="main-menu" class="hidden w-full flex-col gap-1 md:flex md:w-auto md:flex-row md:items-center">
                 <a href="{{ url('/') }}" class="{{ $navLink(request()->is('/')) }}">Головна</a>
                 <a href="{{ url('/items') }}" class="{{ $navLink(request()->is('items*')) }}">Каталог заїздів</a>
+                <a href="{{ route('leaderboard') }}" class="{{ $navLink(request()->is('leaderboard*')) }}">Рейтинг</a>
 
                 @auth
                     @if (auth()->user()->role === 'admin')

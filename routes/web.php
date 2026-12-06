@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\Admin\ResultController as AdminResultController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ApplicationController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CabinetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/items', [ItemController::class, 'index'])->name('items.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])->whereNumber('item')->name('items.show');
+Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
 
 // Реєстрація і вхід тільки для гостей. Того, хто вже увійшов, middleware guest відправить на головну.
 Route::middleware('guest')->group(function () {
@@ -53,6 +56,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // Статус змінюється окремими кнопками, а не у формі редагування
     Route::patch('items/{item}/publish', [AdminItemController::class, 'publish'])->name('items.publish');
     Route::patch('items/{item}/archive', [AdminItemController::class, 'archive'])->name('items.archive');
+
+    // Результати завершеного заїзду (admin.items.results.edit / update)
+    Route::get('items/{item}/results', [AdminResultController::class, 'edit'])->whereNumber('item')->name('items.results.edit');
+    Route::put('items/{item}/results', [AdminResultController::class, 'update'])->whereNumber('item')->name('items.results.update');
 
     // Сім CRUD-маршрутів: index, create, store, show, edit, update, destroy
     Route::resource('items', AdminItemController::class);

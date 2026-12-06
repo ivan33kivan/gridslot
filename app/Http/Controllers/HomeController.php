@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Support\Leaderboard;
 
 class HomeController extends Controller
 {
@@ -17,6 +18,10 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        return view('home', compact('items'));
+        // Лідери останнього сезону, у якому є результати (топ-3 загального заліку)
+        $season = Leaderboard::seasons()->first();
+        $leaders = $season ? Leaderboard::standings(null, $season)->take(3) : collect();
+
+        return view('home', compact('items', 'leaders', 'season'));
     }
 }

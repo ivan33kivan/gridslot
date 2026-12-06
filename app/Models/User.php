@@ -52,6 +52,12 @@ class User extends Authenticatable
         return $this->hasMany(Application::class);
     }
 
+    // Результати гонщика в завершених заїздах
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class);
+    }
+
     // Чи є користувач адміністратором
     public function isAdmin(): bool
     {

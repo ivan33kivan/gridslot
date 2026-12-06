@@ -56,6 +56,25 @@ class ApplicationSeeder extends Seeder
             }
         }
 
+        // Минулі заїзди з результатами (етап 14): усі учасники допущені, результати внесе ResultSeeder.
+        // [назва заїзду, номери гонщиків у списку $racers]: 0 Олександр, 1 Марія, далі випадкові
+        $finished = [
+            ['Літній ралі-спринт', [0, 1, 2, 3, 4, 5, 6, 7]],
+            ['Літній командний ендуранс', [0, 1, 8, 9, 10, 11, 12]],
+            ['Картинг-кубок 2025', [0, 1, 4, 6, 13, 14]],
+        ];
+
+        foreach ($finished as [$title, $indexes]) {
+            $item = Item::where('title', $title)->firstOrFail();
+
+            foreach ($indexes as $index) {
+                $application = new Application(['user_id' => $racers[$index]->id, 'item_id' => $item->id, 'status' => 'active']);
+                $application->admission = 'admitted';
+                $application->admission_decided_at = $item->starts_at->copy()->subDays(2);
+                $application->save();
+            }
+        }
+
         // Дві відхилені заявки з причиною. Вони скасовані (не займають місць), подати їх знову не можна.
         // Не на «Кар'єр» і не на повний дрифт, щоб там лишилося 15 і 4 активні заявки.
         $rejected = [

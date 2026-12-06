@@ -42,6 +42,17 @@
     </div>
 
     <section class="mt-10">
+        <h2 class="text-2xl font-bold">Результати</h2>
+
+        @if ($results->isEmpty())
+            <p class="mt-2 text-zinc-400">Результатів у завершених заїздах поки немає.</p>
+        @else
+            <p class="mt-1 text-sm text-zinc-400">Пізніші заїзди першими. Назва веде на сторінку заїзду в адмінці.</p>
+            <x-racer-results :results="$results" item-route="admin.items.show" class="mt-4" />
+        @endif
+    </section>
+
+    <section class="mt-10">
         <h2 class="text-2xl font-bold">Заявки гонщика</h2>
         <p class="mt-1 text-sm text-zinc-400">Пізніші заїзди першими. Рішення про допуск приймається на сторінці заїзду.</p>
 

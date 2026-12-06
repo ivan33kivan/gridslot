@@ -76,4 +76,22 @@
             @include('cabinet._applications', ['applications' => $history])
         @endif
     @endif
+
+    <section class="mt-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="text-2xl font-bold">Мої результати</h2>
+            @if ($results->isNotEmpty())
+                <p class="text-sm text-zinc-400">
+                    Усього очок: <span class="text-lg font-bold text-zinc-100">{{ $results->sum('points') }}</span>
+                    · <a href="{{ route('leaderboard') }}" class="text-red-400 hover:text-red-300">рейтинг →</a>
+                </p>
+            @endif
+        </div>
+
+        @if ($results->isEmpty())
+            <p class="mt-2 text-zinc-400">Результати з'являться тут, коли адміністратор внесе їх після завершення заїзду.</p>
+        @else
+            <x-racer-results :results="$results" class="mt-4" />
+        @endif
+    </section>
 @endsection

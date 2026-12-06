@@ -53,6 +53,24 @@ class Item extends Model
         return $this->applications()->where('status', 'active');
     }
 
+    // Учасники заїзду: допущені адміністратором і з активною заявкою. Лише вони можуть мати результат.
+    public function admittedApplications(): HasMany
+    {
+        return $this->activeApplications()->where('admission', 'admitted');
+    }
+
+    // Результати заїзду (місця і кола)
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class);
+    }
+
+    // Чи можна вносити результати: заїзд уже закінчився і він опублікований або в архіві
+    public function acceptsResults(): bool
+    {
+        return $this->ends_at->isPast() && in_array($this->status, ['published', 'archived'], true);
+    }
+
     // ---------- Готові умови для запитів ----------
 
     public function scopePublished(Builder $query): void

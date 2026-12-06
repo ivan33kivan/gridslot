@@ -29,6 +29,13 @@ class CabinetController extends Controller
         // Найближчий заїзд першим
         $upcoming = $upcoming->sortBy(fn ($application) => $application->item->starts_at)->values();
 
-        return view('cabinet.index', compact('user', 'applications', 'upcoming', 'history'));
+        // Результати гонщика в завершених заїздах, новіші першими
+        $results = $user->results()
+            ->with('item.category')
+            ->get()
+            ->sortByDesc(fn ($result) => $result->item->starts_at)
+            ->values();
+
+        return view('cabinet.index', compact('user', 'applications', 'upcoming', 'history', 'results'));
     }
 }

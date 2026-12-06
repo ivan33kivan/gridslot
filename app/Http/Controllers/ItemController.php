@@ -57,6 +57,9 @@ class ItemController extends Controller
         // Для гостя або того, хто ще не подавав, тут буде null.
         $application = $request->user()?->applications()->where('item_id', $item->id)->first();
 
-        return view('items.show', compact('item', 'application'));
+        // Результати заїзду разом із гонщиками (порожньо, поки адміністратор їх не вніс)
+        $results = $item->results()->with('user')->get();
+
+        return view('items.show', compact('item', 'application', 'results'));
     }
 }

@@ -51,4 +51,33 @@
             <p class="mt-6 text-zinc-400">Найближчих заїздів поки немає.</p>
         @endif
     </section>
+
+    {{-- Топ-3 останнього сезону, у якому є результати. Без результатів блок не показуємо. --}}
+    @if ($leaders->isNotEmpty())
+        <section class="mt-12">
+            <div class="flex items-end justify-between gap-4">
+                <h2 class="text-2xl font-bold">Лідери сезону {{ $season }}</h2>
+                <a href="{{ route('leaderboard') }}" class="text-sm text-red-400 hover:text-red-300">Увесь рейтинг →</a>
+            </div>
+
+            @php
+                $medal = [1 => 'border-amber-500/60 text-amber-300', 2 => 'border-zinc-500/60 text-zinc-200', 3 => 'border-orange-600/60 text-orange-400'];
+            @endphp
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-3">
+                @foreach ($leaders as $row)
+                    <div class="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+                        <span @class(['flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-lg font-extrabold', $medal[$loop->iteration]])>
+                            {{ $loop->iteration }}
+                        </span>
+                        <x-avatar :user="$row->user" />
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold">{{ $row->user->name }}</p>
+                            <p class="text-sm text-zinc-400">Очки: <span class="font-semibold text-zinc-100">{{ $row->points }}</span> · перемог: {{ $row->wins }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 @endsection

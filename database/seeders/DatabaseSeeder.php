@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ItemSeeder::class,
             ApplicationSeeder::class,
+            ResultSeeder::class, // після заявок: результати мають лише допущені учасники
         ]);
     }
 }

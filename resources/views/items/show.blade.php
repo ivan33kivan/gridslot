@@ -21,6 +21,23 @@
 
             {{-- whitespace-pre-line зберігає переноси рядків з опису --}}
             <p class="mt-4 whitespace-pre-line leading-relaxed text-zinc-300">{{ $item->description }}</p>
+
+            {{-- Результати показуємо лише для заїзду, який уже закінчився --}}
+            @if ($item->ends_at->isPast())
+                <section class="mt-10">
+                    <h2 class="text-2xl font-bold">Результати</h2>
+
+                    @if ($results->isEmpty())
+                        <p class="mt-2 text-zinc-400">Результати цього заїзду ще не внесені.</p>
+                    @else
+                        <p class="mt-1 text-sm text-zinc-400">
+                            Очки за системою Формули-1. Найшвидше коло виділене.
+                            <a href="{{ route('leaderboard') }}" class="text-red-400 hover:text-red-300">Загальний рейтинг →</a>
+                        </p>
+                        <x-results-table :results="$results" class="mt-4" />
+                    @endif
+                </section>
+            @endif
         </div>
 
         <aside class="space-y-6">
