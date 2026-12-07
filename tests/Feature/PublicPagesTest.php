@@ -66,6 +66,20 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('Дрифт скоро');
     }
 
+    public function test_finished_filter_shows_only_finished_heats(): void
+    {
+        Item::factory()->create(['title' => 'Майбутній заїзд']);
+        $older = Item::factory()->create(['starts_at' => now()->subDays(30), 'ends_at' => now()->subDays(30)->addHours(3)]);
+        $recent = Item::factory()->past()->create(['title' => 'Минулий заїзд']);
+        Item::factory()->past()->archived()->create(['title' => 'Архівний минулий']);
+
+        // Лише опубліковані, що вже закінчились, від найсвіжішого
+        $this->get('/items?category=finished')
+            ->assertOk()
+            ->assertViewHas('items', fn ($items) => $items->pluck('id')->all() === [$recent->id, $older->id])
+            ->assertSee('Завершено');
+    }
+
     public function test_catalog_shows_nine_items_per_page(): void
     {
         Item::factory()->count(10)->create();

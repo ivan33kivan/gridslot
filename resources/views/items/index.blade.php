@@ -28,6 +28,9 @@
                         {{ $category->name }}
                     </option>
                 @endforeach
+                {{-- Не категорія з бази, а відбір заїздів, які вже закінчились (ItemController@index) --}}
+                <option disabled>──────────</option>
+                <option value="{{ $finishedValue }}" @selected(request('category') === $finishedValue)>Завершені заїзди</option>
             </select>
         </div>
 

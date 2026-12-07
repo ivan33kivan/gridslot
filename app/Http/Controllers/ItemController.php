@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Validator;
 
 class ItemController extends Controller
 {
+    // Значення пункту «Завершені заїзди» у списку категорій каталогу
+    public const FINISHED = 'finished';
+
     // Каталог опублікованих заїздів з пошуком, фільтрами і пагінацією.
     // Параметри приходять з адреси: /items?q=спринт&category=karting&date_from=2026-12-01&date_to=2026-12-31&page=2
     public function index(Request $request)
@@ -22,19 +25,27 @@ class ItemController extends Controller
             'date_to' => ['nullable', 'date_format:Y-m-d'],
         ])->valid();
 
+        // «Завершені заїзди» стоїть у списку категорій окремим пунктом. Це не категорія з бази,
+        // а відбір за часом: заїзд будь-якої дисципліни, який уже закінчився.
+        $category = $filters['category'] ?? null;
+        $finished = $category === self::FINISHED;
+
         // when() додає умову, лише якщо поле заповнене. Тому всі фільтри працюють разом у будь-якому поєднанні.
         $items = Item::published()
             ->with('category')
             ->withActiveCount()
             // Пошук за частиною назви
             ->when($filters['q'] ?? null, fn ($query, $q) => $query->where('title', 'like', "%{$q}%"))
-            // Категорія задається slug-ом, тому шукаємо через зв'язок category
-            ->when($filters['category'] ?? null, fn ($query, $slug) => $query->whereRelation('category', 'slug', $slug))
+            ->when($finished, fn ($query) => $query->where('ends_at', '<', now()))
+            // Справжня категорія задається slug-ом, тому шукаємо через зв'язок category
+            ->when($category && ! $finished, fn ($query) => $query->whereRelation('category', 'slug', $category))
             // Діапазон дат старту, обидві межі включно
             ->when($filters['date_from'] ?? null, fn ($query, $date) => $query->whereDate('starts_at', '>=', $date))
             ->when($filters['date_to'] ?? null, fn ($query, $date) => $query->whereDate('starts_at', '<=', $date))
-            ->orderByRaw('starts_at < ?', [now()]) // спочатку майбутні, потім минулі
-            ->orderBy('starts_at')
+            // Завершені показуємо від найсвіжішого. В інших випадках спочатку майбутні, потім минулі.
+            ->when($finished,
+                fn ($query) => $query->orderByDesc('starts_at'),
+                fn ($query) => $query->orderByRaw('starts_at < ?', [now()])->orderBy('starts_at'))
             // 9 заїздів на сторінку. withQueryString() дописує фільтри в посилання сторінок,
             // щоб на другій сторінці пошук і фільтри не губилися.
             ->paginate(9)
@@ -42,7 +53,7 @@ class ItemController extends Controller
 
         $categories = Category::orderBy('id')->get();
 
-        return view('items.index', compact('items', 'categories'));
+        return view('items.index', ['items' => $items, 'categories' => $categories, 'finishedValue' => self::FINISHED]);
     }
 
     // Детальна сторінка. Laravel сам знаходить заїзд за id з адреси або повертає 404.

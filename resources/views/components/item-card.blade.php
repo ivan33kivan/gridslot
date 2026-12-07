@@ -21,14 +21,26 @@
                 <dt class="text-zinc-500">Старт</dt>
                 <dd>{{ $item->starts_at->format('d.m.Y, H:i') }}</dd>
             </div>
-            <div class="flex justify-between gap-2">
-                <dt class="text-zinc-500">Вільних місць</dt>
-                @if ($item->free_places > 0)
-                    <dd>{{ $item->free_places }} з {{ $item->capacity }}</dd>
-                @else
-                    <dd class="font-semibold text-red-400">Місць немає</dd>
-                @endif
-            </div>
+            {{-- Для заїзду, що вже закінчився, вільні місця нічого не значать: показуємо, скільки людей їхало --}}
+            @if ($item->ends_at->isPast())
+                <div class="flex justify-between gap-2">
+                    <dt class="text-zinc-500">Учасників</dt>
+                    <dd>{{ $item->active_count }}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <dt class="text-zinc-500">Стан</dt>
+                    <dd class="font-semibold text-zinc-300">Завершено</dd>
+                </div>
+            @else
+                <div class="flex justify-between gap-2">
+                    <dt class="text-zinc-500">Вільних місць</dt>
+                    @if ($item->free_places > 0)
+                        <dd>{{ $item->free_places }} з {{ $item->capacity }}</dd>
+                    @else
+                        <dd class="font-semibold text-red-400">Місць немає</dd>
+                    @endif
+                </div>
+            @endif
         </dl>
 
         <div class="mt-auto pt-4">
