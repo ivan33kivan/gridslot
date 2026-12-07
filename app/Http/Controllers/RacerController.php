@@ -23,7 +23,9 @@ class RacerController extends Controller
             ->sortByDesc(fn ($result) => $result->item->starts_at)
             ->values();
 
-        $season = now()->year;
+        // Сезон той самий, що рейтинг показує за замовчуванням: останній рік, у якому є результати.
+        // Поки результатів немає ніде, беремо поточний рік.
+        $season = Leaderboard::seasons()->first() ?? now()->year;
         $stats = [
             'season' => Leaderboard::summarize($results->filter(fn ($result) => $result->item->starts_at->year === $season)),
             'all' => Leaderboard::summarize($results),

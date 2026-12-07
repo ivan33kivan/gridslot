@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Item;
 use App\Models\Result;
 use App\Models\User;
+use App\Support\Leaderboard;
 use Illuminate\Database\Seeder;
 
 // Результати завершених заїздів. Запускається після ApplicationSeeder: результат може мати лише допущений учасник.
@@ -52,5 +53,9 @@ class ResultSeeder extends Seeder
                 ]);
             }
         }
+
+        // Номер 1 належить лідеру рейтингу. Дати заїздів рахуються від now(), тож після Нового року
+        // сезон і лідер можуть змінитися. Тому лідера не задаємо наперед, а беремо з готового рейтингу.
+        Leaderboard::leader()?->update(['racing_number' => 1]);
     }
 }

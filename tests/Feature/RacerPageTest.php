@@ -32,6 +32,30 @@ class RacerPageTest extends TestCase
             ->assertViewHas('bestPosition', 1);
     }
 
+    public function test_season_stats_use_the_leaderboard_season(): void
+    {
+        // Результат лише торік: сезоном має бути торішній рік, як у рейтингу, а не поточний
+        $racer = User::factory()->create();
+        $lastYear = now()->subYear()->setTime(10, 0);
+        Result::factory()->for($racer)->for(Item::factory()->state(['starts_at' => $lastYear, 'ends_at' => $lastYear->copy()->addHours(3)]))
+            ->create(['position' => 1]);
+
+        $this->get("/racers/{$racer->id}")
+            ->assertViewHas('season', $lastYear->year)
+            ->assertViewHas('stats', fn ($stats) => $stats['season']->races === 1 && $stats['season']->points === 25);
+
+        // Хтось інший проїхав заїзд цього року: новий сезон рейтингу, у торішнього переможця в ньому нуль.
+        // Початок року, а не past(): 5 днів тому на початку січня був би ще торішній рік.
+        $thisYear = now()->startOfYear()->setTime(10, 0);
+        Result::factory()->for(User::factory())->for(Item::factory()->state(['starts_at' => $thisYear, 'ends_at' => $thisYear->copy()->addHours(3)]))
+            ->create(['position' => 1]);
+
+        $this->get("/racers/{$racer->id}")
+            ->assertViewHas('season', now()->year)
+            ->assertViewHas('stats', fn ($stats) => $stats['season']->races === 0 && $stats['all']->races === 1);
+        $this->get('/leaderboard')->assertViewHas('season', now()->year);
+    }
+
     public function test_hidden_page_is_404_for_others_but_opens_for_owner_and_admin(): void
     {
         $racer = User::factory()->create(['profile_public' => false]);

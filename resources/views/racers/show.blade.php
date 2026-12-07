@@ -47,7 +47,7 @@
         </div>
     </section>
 
-    {{-- Статистика з таблиці результатів: поточний сезон і весь час --}}
+    {{-- Статистика з таблиці результатів: сезон рейтингу (останній із результатами) і весь час --}}
     <section class="mt-8 grid gap-4 lg:grid-cols-2">
         @foreach ([['Сезон ' . $season, $stats['season']], ['За весь час', $stats['all']]] as [$label, $row])
             <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
